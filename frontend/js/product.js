@@ -141,10 +141,18 @@ function renderProductGallery(product) {
         productImages = [];
 
         if (product.imageUrl) {
-            productImages.push(product.imageUrl);
-        } else {
-            console.warn("[Product] No imageUrl found, using placeholder");
-            productImages.push(getPlaceholderImage());
+            // Handle relative and absolute image paths
+            let imageUrl = product.imageUrl;
+            if (imageUrl.startsWith('http') || imageUrl.startsWith('//') || imageUrl.startsWith('data:')) {
+                // Absolute URL or data URI - use as-is
+            } else if (imageUrl.startsWith('/')) {
+                // Absolute path from root (e.g., "/images/cleanser.jpg") - use as-is
+                // Works when frontend is served from root
+            } else {
+                // Relative path (e.g., "pond.png" or "./images/pond.png") - prepend images folder
+                imageUrl = `./images/${imageUrl.replace(/^\.\//, '')}`;
+            }
+            productImages.push(imageUrl);
         }
 
         // Add placeholder images for demo (in real app, these would come from product.images relation)
@@ -580,10 +588,21 @@ function formatDate(dateString) {
 function createProductCard(product) {
     const card = document.createElement("article");
     card.className = "product-card";
+    
+    // Handle relative and absolute image paths
+    let imageUrl = product.imageUrl || getPlaceholderImage();
+    if (imageUrl.startsWith('http') || imageUrl.startsWith('//') || imageUrl.startsWith('data:')) {
+        // Absolute URL or data URI - use as-is
+    } else if (imageUrl.startsWith('/')) {
+        // Absolute path from root (e.g., "/images/cleanser.jpg") - use as-is
+    } else {
+        // Relative path (e.g., "pond.png" or "./images/pond.png") - prepend images folder
+        imageUrl = `./images/${imageUrl.replace(/^\.\//, '')}`;
+    }
     card.innerHTML = `
         <a href="./product.html?id=${product.id}" class="product-link" aria-label="${product.name}">
             <div class="product-image">
-                <img src="${product.imageUrl || getPlaceholderImage()}" alt="${product.name}" loading="lazy">
+                <img src="${imageUrl}" alt="${product.name}" loading="lazy">
                 ${product.onSale ? '<span class="sale-badge">Sale</span>' : ''}
             </div>
             <div class="product-content">

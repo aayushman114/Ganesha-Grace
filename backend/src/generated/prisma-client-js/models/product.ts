@@ -33,6 +33,7 @@ export type ProductAvgAggregateOutputType = {
   stock: number | null
   categoryId: number | null
   brandId: number | null
+  miniCategoryId: number | null
   originalPrice: runtime.Decimal | null
 }
 
@@ -43,6 +44,7 @@ export type ProductSumAggregateOutputType = {
   stock: number | null
   categoryId: number | null
   brandId: number | null
+  miniCategoryId: number | null
   originalPrice: runtime.Decimal | null
 }
 
@@ -57,6 +59,7 @@ export type ProductMinAggregateOutputType = {
   isActive: boolean | null
   categoryId: number | null
   brandId: number | null
+  miniCategoryId: number | null
   createdAt: Date | null
   updatedAt: Date | null
   featured: boolean | null
@@ -75,6 +78,7 @@ export type ProductMaxAggregateOutputType = {
   isActive: boolean | null
   categoryId: number | null
   brandId: number | null
+  miniCategoryId: number | null
   createdAt: Date | null
   updatedAt: Date | null
   featured: boolean | null
@@ -93,6 +97,7 @@ export type ProductCountAggregateOutputType = {
   isActive: number
   categoryId: number
   brandId: number
+  miniCategoryId: number
   createdAt: number
   updatedAt: number
   featured: number
@@ -109,6 +114,7 @@ export type ProductAvgAggregateInputType = {
   stock?: true
   categoryId?: true
   brandId?: true
+  miniCategoryId?: true
   originalPrice?: true
 }
 
@@ -119,6 +125,7 @@ export type ProductSumAggregateInputType = {
   stock?: true
   categoryId?: true
   brandId?: true
+  miniCategoryId?: true
   originalPrice?: true
 }
 
@@ -133,6 +140,7 @@ export type ProductMinAggregateInputType = {
   isActive?: true
   categoryId?: true
   brandId?: true
+  miniCategoryId?: true
   createdAt?: true
   updatedAt?: true
   featured?: true
@@ -151,6 +159,7 @@ export type ProductMaxAggregateInputType = {
   isActive?: true
   categoryId?: true
   brandId?: true
+  miniCategoryId?: true
   createdAt?: true
   updatedAt?: true
   featured?: true
@@ -169,6 +178,7 @@ export type ProductCountAggregateInputType = {
   isActive?: true
   categoryId?: true
   brandId?: true
+  miniCategoryId?: true
   createdAt?: true
   updatedAt?: true
   featured?: true
@@ -274,6 +284,7 @@ export type ProductGroupByOutputType = {
   isActive: boolean
   categoryId: number
   brandId: number
+  miniCategoryId: number | null
   createdAt: Date
   updatedAt: Date
   featured: boolean
@@ -315,6 +326,7 @@ export type productWhereInput = {
   isActive?: Prisma.BoolFilter<"product"> | boolean
   categoryId?: Prisma.IntFilter<"product"> | number
   brandId?: Prisma.IntFilter<"product"> | number
+  miniCategoryId?: Prisma.IntNullableFilter<"product"> | number | null
   createdAt?: Prisma.DateTimeFilter<"product"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"product"> | Date | string
   featured?: Prisma.BoolFilter<"product"> | boolean
@@ -324,6 +336,7 @@ export type productWhereInput = {
   review?: Prisma.ReviewListRelationFilter
   brand?: Prisma.XOR<Prisma.BrandScalarRelationFilter, Prisma.brandWhereInput>
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.categoryWhereInput>
+  miniCategory?: Prisma.XOR<Prisma.MiniCategoryNullableScalarRelationFilter, Prisma.miniCategoryWhereInput> | null
 }
 
 export type productOrderByWithRelationInput = {
@@ -337,6 +350,7 @@ export type productOrderByWithRelationInput = {
   isActive?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   brandId?: Prisma.SortOrder
+  miniCategoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   featured?: Prisma.SortOrder
@@ -346,6 +360,7 @@ export type productOrderByWithRelationInput = {
   review?: Prisma.reviewOrderByRelationAggregateInput
   brand?: Prisma.brandOrderByWithRelationInput
   category?: Prisma.categoryOrderByWithRelationInput
+  miniCategory?: Prisma.miniCategoryOrderByWithRelationInput
   _relevance?: Prisma.productOrderByRelevanceInput
 }
 
@@ -363,6 +378,7 @@ export type productWhereUniqueInput = Prisma.AtLeast<{
   isActive?: Prisma.BoolFilter<"product"> | boolean
   categoryId?: Prisma.IntFilter<"product"> | number
   brandId?: Prisma.IntFilter<"product"> | number
+  miniCategoryId?: Prisma.IntNullableFilter<"product"> | number | null
   createdAt?: Prisma.DateTimeFilter<"product"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"product"> | Date | string
   featured?: Prisma.BoolFilter<"product"> | boolean
@@ -372,6 +388,7 @@ export type productWhereUniqueInput = Prisma.AtLeast<{
   review?: Prisma.ReviewListRelationFilter
   brand?: Prisma.XOR<Prisma.BrandScalarRelationFilter, Prisma.brandWhereInput>
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.categoryWhereInput>
+  miniCategory?: Prisma.XOR<Prisma.MiniCategoryNullableScalarRelationFilter, Prisma.miniCategoryWhereInput> | null
 }, "id">
 
 export type productOrderByWithAggregationInput = {
@@ -385,6 +402,7 @@ export type productOrderByWithAggregationInput = {
   isActive?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   brandId?: Prisma.SortOrder
+  miniCategoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   featured?: Prisma.SortOrder
@@ -411,6 +429,7 @@ export type productScalarWhereWithAggregatesInput = {
   isActive?: Prisma.BoolWithAggregatesFilter<"product"> | boolean
   categoryId?: Prisma.IntWithAggregatesFilter<"product"> | number
   brandId?: Prisma.IntWithAggregatesFilter<"product"> | number
+  miniCategoryId?: Prisma.IntNullableWithAggregatesFilter<"product"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"product"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"product"> | Date | string
   featured?: Prisma.BoolWithAggregatesFilter<"product"> | boolean
@@ -435,6 +454,7 @@ export type productCreateInput = {
   review?: Prisma.reviewCreateNestedManyWithoutProductInput
   brand: Prisma.brandCreateNestedOneWithoutProductInput
   category: Prisma.categoryCreateNestedOneWithoutProductInput
+  miniCategory?: Prisma.miniCategoryCreateNestedOneWithoutProductInput
 }
 
 export type productUncheckedCreateInput = {
@@ -448,6 +468,7 @@ export type productUncheckedCreateInput = {
   isActive?: boolean
   categoryId: number
   brandId: number
+  miniCategoryId?: number | null
   createdAt?: Date | string
   updatedAt: Date | string
   featured?: boolean
@@ -474,6 +495,7 @@ export type productUpdateInput = {
   review?: Prisma.reviewUpdateManyWithoutProductNestedInput
   brand?: Prisma.brandUpdateOneRequiredWithoutProductNestedInput
   category?: Prisma.categoryUpdateOneRequiredWithoutProductNestedInput
+  miniCategory?: Prisma.miniCategoryUpdateOneWithoutProductNestedInput
 }
 
 export type productUncheckedUpdateInput = {
@@ -487,6 +509,7 @@ export type productUncheckedUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   categoryId?: Prisma.IntFieldUpdateOperationsInput | number
   brandId?: Prisma.IntFieldUpdateOperationsInput | number
+  miniCategoryId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -507,6 +530,7 @@ export type productCreateManyInput = {
   isActive?: boolean
   categoryId: number
   brandId: number
+  miniCategoryId?: number | null
   createdAt?: Date | string
   updatedAt: Date | string
   featured?: boolean
@@ -540,6 +564,7 @@ export type productUncheckedUpdateManyInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   categoryId?: Prisma.IntFieldUpdateOperationsInput | number
   brandId?: Prisma.IntFieldUpdateOperationsInput | number
+  miniCategoryId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -579,6 +604,7 @@ export type productCountOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   brandId?: Prisma.SortOrder
+  miniCategoryId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   featured?: Prisma.SortOrder
@@ -593,6 +619,7 @@ export type productAvgOrderByAggregateInput = {
   stock?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   brandId?: Prisma.SortOrder
+  miniCategoryId?: Prisma.SortOrder
   originalPrice?: Prisma.SortOrder
 }
 
@@ -607,6 +634,7 @@ export type productMaxOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   brandId?: Prisma.SortOrder
+  miniCategoryId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   featured?: Prisma.SortOrder
@@ -625,6 +653,7 @@ export type productMinOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   brandId?: Prisma.SortOrder
+  miniCategoryId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   featured?: Prisma.SortOrder
@@ -639,6 +668,7 @@ export type productSumOrderByAggregateInput = {
   stock?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   brandId?: Prisma.SortOrder
+  miniCategoryId?: Prisma.SortOrder
   originalPrice?: Prisma.SortOrder
 }
 
@@ -726,6 +756,48 @@ export type productUncheckedUpdateManyWithoutCategoryNestedInput = {
   deleteMany?: Prisma.productScalarWhereInput | Prisma.productScalarWhereInput[]
 }
 
+export type productCreateNestedManyWithoutMiniCategoryInput = {
+  create?: Prisma.XOR<Prisma.productCreateWithoutMiniCategoryInput, Prisma.productUncheckedCreateWithoutMiniCategoryInput> | Prisma.productCreateWithoutMiniCategoryInput[] | Prisma.productUncheckedCreateWithoutMiniCategoryInput[]
+  connectOrCreate?: Prisma.productCreateOrConnectWithoutMiniCategoryInput | Prisma.productCreateOrConnectWithoutMiniCategoryInput[]
+  createMany?: Prisma.productCreateManyMiniCategoryInputEnvelope
+  connect?: Prisma.productWhereUniqueInput | Prisma.productWhereUniqueInput[]
+}
+
+export type productUncheckedCreateNestedManyWithoutMiniCategoryInput = {
+  create?: Prisma.XOR<Prisma.productCreateWithoutMiniCategoryInput, Prisma.productUncheckedCreateWithoutMiniCategoryInput> | Prisma.productCreateWithoutMiniCategoryInput[] | Prisma.productUncheckedCreateWithoutMiniCategoryInput[]
+  connectOrCreate?: Prisma.productCreateOrConnectWithoutMiniCategoryInput | Prisma.productCreateOrConnectWithoutMiniCategoryInput[]
+  createMany?: Prisma.productCreateManyMiniCategoryInputEnvelope
+  connect?: Prisma.productWhereUniqueInput | Prisma.productWhereUniqueInput[]
+}
+
+export type productUpdateManyWithoutMiniCategoryNestedInput = {
+  create?: Prisma.XOR<Prisma.productCreateWithoutMiniCategoryInput, Prisma.productUncheckedCreateWithoutMiniCategoryInput> | Prisma.productCreateWithoutMiniCategoryInput[] | Prisma.productUncheckedCreateWithoutMiniCategoryInput[]
+  connectOrCreate?: Prisma.productCreateOrConnectWithoutMiniCategoryInput | Prisma.productCreateOrConnectWithoutMiniCategoryInput[]
+  upsert?: Prisma.productUpsertWithWhereUniqueWithoutMiniCategoryInput | Prisma.productUpsertWithWhereUniqueWithoutMiniCategoryInput[]
+  createMany?: Prisma.productCreateManyMiniCategoryInputEnvelope
+  set?: Prisma.productWhereUniqueInput | Prisma.productWhereUniqueInput[]
+  disconnect?: Prisma.productWhereUniqueInput | Prisma.productWhereUniqueInput[]
+  delete?: Prisma.productWhereUniqueInput | Prisma.productWhereUniqueInput[]
+  connect?: Prisma.productWhereUniqueInput | Prisma.productWhereUniqueInput[]
+  update?: Prisma.productUpdateWithWhereUniqueWithoutMiniCategoryInput | Prisma.productUpdateWithWhereUniqueWithoutMiniCategoryInput[]
+  updateMany?: Prisma.productUpdateManyWithWhereWithoutMiniCategoryInput | Prisma.productUpdateManyWithWhereWithoutMiniCategoryInput[]
+  deleteMany?: Prisma.productScalarWhereInput | Prisma.productScalarWhereInput[]
+}
+
+export type productUncheckedUpdateManyWithoutMiniCategoryNestedInput = {
+  create?: Prisma.XOR<Prisma.productCreateWithoutMiniCategoryInput, Prisma.productUncheckedCreateWithoutMiniCategoryInput> | Prisma.productCreateWithoutMiniCategoryInput[] | Prisma.productUncheckedCreateWithoutMiniCategoryInput[]
+  connectOrCreate?: Prisma.productCreateOrConnectWithoutMiniCategoryInput | Prisma.productCreateOrConnectWithoutMiniCategoryInput[]
+  upsert?: Prisma.productUpsertWithWhereUniqueWithoutMiniCategoryInput | Prisma.productUpsertWithWhereUniqueWithoutMiniCategoryInput[]
+  createMany?: Prisma.productCreateManyMiniCategoryInputEnvelope
+  set?: Prisma.productWhereUniqueInput | Prisma.productWhereUniqueInput[]
+  disconnect?: Prisma.productWhereUniqueInput | Prisma.productWhereUniqueInput[]
+  delete?: Prisma.productWhereUniqueInput | Prisma.productWhereUniqueInput[]
+  connect?: Prisma.productWhereUniqueInput | Prisma.productWhereUniqueInput[]
+  update?: Prisma.productUpdateWithWhereUniqueWithoutMiniCategoryInput | Prisma.productUpdateWithWhereUniqueWithoutMiniCategoryInput[]
+  updateMany?: Prisma.productUpdateManyWithWhereWithoutMiniCategoryInput | Prisma.productUpdateManyWithWhereWithoutMiniCategoryInput[]
+  deleteMany?: Prisma.productScalarWhereInput | Prisma.productScalarWhereInput[]
+}
+
 export type productCreateNestedOneWithoutOrderitemInput = {
   create?: Prisma.XOR<Prisma.productCreateWithoutOrderitemInput, Prisma.productUncheckedCreateWithoutOrderitemInput>
   connectOrCreate?: Prisma.productCreateOrConnectWithoutOrderitemInput
@@ -746,10 +818,6 @@ export type NullableDecimalFieldUpdateOperationsInput = {
   decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
   multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
-}
-
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
 }
 
 export type productCreateNestedOneWithoutReviewInput = {
@@ -782,6 +850,7 @@ export type productCreateWithoutBrandInput = {
   orderitem?: Prisma.orderitemCreateNestedManyWithoutProductInput
   review?: Prisma.reviewCreateNestedManyWithoutProductInput
   category: Prisma.categoryCreateNestedOneWithoutProductInput
+  miniCategory?: Prisma.miniCategoryCreateNestedOneWithoutProductInput
 }
 
 export type productUncheckedCreateWithoutBrandInput = {
@@ -794,6 +863,7 @@ export type productUncheckedCreateWithoutBrandInput = {
   stock?: number
   isActive?: boolean
   categoryId: number
+  miniCategoryId?: number | null
   createdAt?: Date | string
   updatedAt: Date | string
   featured?: boolean
@@ -843,6 +913,7 @@ export type productScalarWhereInput = {
   isActive?: Prisma.BoolFilter<"product"> | boolean
   categoryId?: Prisma.IntFilter<"product"> | number
   brandId?: Prisma.IntFilter<"product"> | number
+  miniCategoryId?: Prisma.IntNullableFilter<"product"> | number | null
   createdAt?: Prisma.DateTimeFilter<"product"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"product"> | Date | string
   featured?: Prisma.BoolFilter<"product"> | boolean
@@ -866,6 +937,7 @@ export type productCreateWithoutCategoryInput = {
   orderitem?: Prisma.orderitemCreateNestedManyWithoutProductInput
   review?: Prisma.reviewCreateNestedManyWithoutProductInput
   brand: Prisma.brandCreateNestedOneWithoutProductInput
+  miniCategory?: Prisma.miniCategoryCreateNestedOneWithoutProductInput
 }
 
 export type productUncheckedCreateWithoutCategoryInput = {
@@ -878,6 +950,7 @@ export type productUncheckedCreateWithoutCategoryInput = {
   stock?: number
   isActive?: boolean
   brandId: number
+  miniCategoryId?: number | null
   createdAt?: Date | string
   updatedAt: Date | string
   featured?: boolean
@@ -913,6 +986,71 @@ export type productUpdateManyWithWhereWithoutCategoryInput = {
   data: Prisma.XOR<Prisma.productUpdateManyMutationInput, Prisma.productUncheckedUpdateManyWithoutCategoryInput>
 }
 
+export type productCreateWithoutMiniCategoryInput = {
+  name: string
+  description?: string | null
+  price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  imageUrl?: string | null
+  stock?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt: Date | string
+  featured?: boolean
+  onSale?: boolean
+  originalPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderitem?: Prisma.orderitemCreateNestedManyWithoutProductInput
+  review?: Prisma.reviewCreateNestedManyWithoutProductInput
+  brand: Prisma.brandCreateNestedOneWithoutProductInput
+  category: Prisma.categoryCreateNestedOneWithoutProductInput
+}
+
+export type productUncheckedCreateWithoutMiniCategoryInput = {
+  id?: number
+  name: string
+  description?: string | null
+  price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  imageUrl?: string | null
+  stock?: number
+  isActive?: boolean
+  categoryId: number
+  brandId: number
+  createdAt?: Date | string
+  updatedAt: Date | string
+  featured?: boolean
+  onSale?: boolean
+  originalPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderitem?: Prisma.orderitemUncheckedCreateNestedManyWithoutProductInput
+  review?: Prisma.reviewUncheckedCreateNestedManyWithoutProductInput
+}
+
+export type productCreateOrConnectWithoutMiniCategoryInput = {
+  where: Prisma.productWhereUniqueInput
+  create: Prisma.XOR<Prisma.productCreateWithoutMiniCategoryInput, Prisma.productUncheckedCreateWithoutMiniCategoryInput>
+}
+
+export type productCreateManyMiniCategoryInputEnvelope = {
+  data: Prisma.productCreateManyMiniCategoryInput | Prisma.productCreateManyMiniCategoryInput[]
+  skipDuplicates?: boolean
+}
+
+export type productUpsertWithWhereUniqueWithoutMiniCategoryInput = {
+  where: Prisma.productWhereUniqueInput
+  update: Prisma.XOR<Prisma.productUpdateWithoutMiniCategoryInput, Prisma.productUncheckedUpdateWithoutMiniCategoryInput>
+  create: Prisma.XOR<Prisma.productCreateWithoutMiniCategoryInput, Prisma.productUncheckedCreateWithoutMiniCategoryInput>
+}
+
+export type productUpdateWithWhereUniqueWithoutMiniCategoryInput = {
+  where: Prisma.productWhereUniqueInput
+  data: Prisma.XOR<Prisma.productUpdateWithoutMiniCategoryInput, Prisma.productUncheckedUpdateWithoutMiniCategoryInput>
+}
+
+export type productUpdateManyWithWhereWithoutMiniCategoryInput = {
+  where: Prisma.productScalarWhereInput
+  data: Prisma.XOR<Prisma.productUpdateManyMutationInput, Prisma.productUncheckedUpdateManyWithoutMiniCategoryInput>
+}
+
 export type productCreateWithoutOrderitemInput = {
   name: string
   description?: string | null
@@ -929,6 +1067,7 @@ export type productCreateWithoutOrderitemInput = {
   review?: Prisma.reviewCreateNestedManyWithoutProductInput
   brand: Prisma.brandCreateNestedOneWithoutProductInput
   category: Prisma.categoryCreateNestedOneWithoutProductInput
+  miniCategory?: Prisma.miniCategoryCreateNestedOneWithoutProductInput
 }
 
 export type productUncheckedCreateWithoutOrderitemInput = {
@@ -942,6 +1081,7 @@ export type productUncheckedCreateWithoutOrderitemInput = {
   isActive?: boolean
   categoryId: number
   brandId: number
+  miniCategoryId?: number | null
   createdAt?: Date | string
   updatedAt: Date | string
   featured?: boolean
@@ -982,6 +1122,7 @@ export type productUpdateWithoutOrderitemInput = {
   review?: Prisma.reviewUpdateManyWithoutProductNestedInput
   brand?: Prisma.brandUpdateOneRequiredWithoutProductNestedInput
   category?: Prisma.categoryUpdateOneRequiredWithoutProductNestedInput
+  miniCategory?: Prisma.miniCategoryUpdateOneWithoutProductNestedInput
 }
 
 export type productUncheckedUpdateWithoutOrderitemInput = {
@@ -995,6 +1136,7 @@ export type productUncheckedUpdateWithoutOrderitemInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   categoryId?: Prisma.IntFieldUpdateOperationsInput | number
   brandId?: Prisma.IntFieldUpdateOperationsInput | number
+  miniCategoryId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1019,6 +1161,7 @@ export type productCreateWithoutReviewInput = {
   orderitem?: Prisma.orderitemCreateNestedManyWithoutProductInput
   brand: Prisma.brandCreateNestedOneWithoutProductInput
   category: Prisma.categoryCreateNestedOneWithoutProductInput
+  miniCategory?: Prisma.miniCategoryCreateNestedOneWithoutProductInput
 }
 
 export type productUncheckedCreateWithoutReviewInput = {
@@ -1032,6 +1175,7 @@ export type productUncheckedCreateWithoutReviewInput = {
   isActive?: boolean
   categoryId: number
   brandId: number
+  miniCategoryId?: number | null
   createdAt?: Date | string
   updatedAt: Date | string
   featured?: boolean
@@ -1072,6 +1216,7 @@ export type productUpdateWithoutReviewInput = {
   orderitem?: Prisma.orderitemUpdateManyWithoutProductNestedInput
   brand?: Prisma.brandUpdateOneRequiredWithoutProductNestedInput
   category?: Prisma.categoryUpdateOneRequiredWithoutProductNestedInput
+  miniCategory?: Prisma.miniCategoryUpdateOneWithoutProductNestedInput
 }
 
 export type productUncheckedUpdateWithoutReviewInput = {
@@ -1085,6 +1230,7 @@ export type productUncheckedUpdateWithoutReviewInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   categoryId?: Prisma.IntFieldUpdateOperationsInput | number
   brandId?: Prisma.IntFieldUpdateOperationsInput | number
+  miniCategoryId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1103,6 +1249,7 @@ export type productCreateManyBrandInput = {
   stock?: number
   isActive?: boolean
   categoryId: number
+  miniCategoryId?: number | null
   createdAt?: Date | string
   updatedAt: Date | string
   featured?: boolean
@@ -1126,6 +1273,7 @@ export type productUpdateWithoutBrandInput = {
   orderitem?: Prisma.orderitemUpdateManyWithoutProductNestedInput
   review?: Prisma.reviewUpdateManyWithoutProductNestedInput
   category?: Prisma.categoryUpdateOneRequiredWithoutProductNestedInput
+  miniCategory?: Prisma.miniCategoryUpdateOneWithoutProductNestedInput
 }
 
 export type productUncheckedUpdateWithoutBrandInput = {
@@ -1138,6 +1286,7 @@ export type productUncheckedUpdateWithoutBrandInput = {
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   categoryId?: Prisma.IntFieldUpdateOperationsInput | number
+  miniCategoryId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1157,6 +1306,7 @@ export type productUncheckedUpdateManyWithoutBrandInput = {
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   categoryId?: Prisma.IntFieldUpdateOperationsInput | number
+  miniCategoryId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1174,6 +1324,7 @@ export type productCreateManyCategoryInput = {
   stock?: number
   isActive?: boolean
   brandId: number
+  miniCategoryId?: number | null
   createdAt?: Date | string
   updatedAt: Date | string
   featured?: boolean
@@ -1197,6 +1348,7 @@ export type productUpdateWithoutCategoryInput = {
   orderitem?: Prisma.orderitemUpdateManyWithoutProductNestedInput
   review?: Prisma.reviewUpdateManyWithoutProductNestedInput
   brand?: Prisma.brandUpdateOneRequiredWithoutProductNestedInput
+  miniCategory?: Prisma.miniCategoryUpdateOneWithoutProductNestedInput
 }
 
 export type productUncheckedUpdateWithoutCategoryInput = {
@@ -1209,6 +1361,7 @@ export type productUncheckedUpdateWithoutCategoryInput = {
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   brandId?: Prisma.IntFieldUpdateOperationsInput | number
+  miniCategoryId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1227,6 +1380,82 @@ export type productUncheckedUpdateManyWithoutCategoryInput = {
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  brandId?: Prisma.IntFieldUpdateOperationsInput | number
+  miniCategoryId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onSale?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  originalPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+}
+
+export type productCreateManyMiniCategoryInput = {
+  id?: number
+  name: string
+  description?: string | null
+  price: runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  imageUrl?: string | null
+  stock?: number
+  isActive?: boolean
+  categoryId: number
+  brandId: number
+  createdAt?: Date | string
+  updatedAt: Date | string
+  featured?: boolean
+  onSale?: boolean
+  originalPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+}
+
+export type productUpdateWithoutMiniCategoryInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stock?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onSale?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  originalPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderitem?: Prisma.orderitemUpdateManyWithoutProductNestedInput
+  review?: Prisma.reviewUpdateManyWithoutProductNestedInput
+  brand?: Prisma.brandUpdateOneRequiredWithoutProductNestedInput
+  category?: Prisma.categoryUpdateOneRequiredWithoutProductNestedInput
+}
+
+export type productUncheckedUpdateWithoutMiniCategoryInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stock?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  categoryId?: Prisma.IntFieldUpdateOperationsInput | number
+  brandId?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onSale?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  originalPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  orderitem?: Prisma.orderitemUncheckedUpdateManyWithoutProductNestedInput
+  review?: Prisma.reviewUncheckedUpdateManyWithoutProductNestedInput
+}
+
+export type productUncheckedUpdateManyWithoutMiniCategoryInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stock?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  categoryId?: Prisma.IntFieldUpdateOperationsInput | number
   brandId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1286,6 +1515,7 @@ export type productSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   isActive?: boolean
   categoryId?: boolean
   brandId?: boolean
+  miniCategoryId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   featured?: boolean
@@ -1295,6 +1525,7 @@ export type productSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   review?: boolean | Prisma.product$reviewArgs<ExtArgs>
   brand?: boolean | Prisma.brandDefaultArgs<ExtArgs>
   category?: boolean | Prisma.categoryDefaultArgs<ExtArgs>
+  miniCategory?: boolean | Prisma.product$miniCategoryArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["product"]>
 
@@ -1311,6 +1542,7 @@ export type productSelectScalar = {
   isActive?: boolean
   categoryId?: boolean
   brandId?: boolean
+  miniCategoryId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   featured?: boolean
@@ -1318,12 +1550,13 @@ export type productSelectScalar = {
   originalPrice?: boolean
 }
 
-export type productOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "price" | "rating" | "imageUrl" | "stock" | "isActive" | "categoryId" | "brandId" | "createdAt" | "updatedAt" | "featured" | "onSale" | "originalPrice", ExtArgs["result"]["product"]>
+export type productOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "price" | "rating" | "imageUrl" | "stock" | "isActive" | "categoryId" | "brandId" | "miniCategoryId" | "createdAt" | "updatedAt" | "featured" | "onSale" | "originalPrice", ExtArgs["result"]["product"]>
 export type productInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   orderitem?: boolean | Prisma.product$orderitemArgs<ExtArgs>
   review?: boolean | Prisma.product$reviewArgs<ExtArgs>
   brand?: boolean | Prisma.brandDefaultArgs<ExtArgs>
   category?: boolean | Prisma.categoryDefaultArgs<ExtArgs>
+  miniCategory?: boolean | Prisma.product$miniCategoryArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -1334,6 +1567,7 @@ export type $productPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     review: Prisma.$reviewPayload<ExtArgs>[]
     brand: Prisma.$brandPayload<ExtArgs>
     category: Prisma.$categoryPayload<ExtArgs>
+    miniCategory: Prisma.$miniCategoryPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1346,6 +1580,7 @@ export type $productPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     isActive: boolean
     categoryId: number
     brandId: number
+    miniCategoryId: number | null
     createdAt: Date
     updatedAt: Date
     featured: boolean
@@ -1695,6 +1930,7 @@ export interface Prisma__productClient<T, Null = never, ExtArgs extends runtime.
   review<T extends Prisma.product$reviewArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.product$reviewArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$reviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   brand<T extends Prisma.brandDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.brandDefaultArgs<ExtArgs>>): Prisma.Prisma__brandClient<runtime.Types.Result.GetResult<Prisma.$brandPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   category<T extends Prisma.categoryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.categoryDefaultArgs<ExtArgs>>): Prisma.Prisma__categoryClient<runtime.Types.Result.GetResult<Prisma.$categoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  miniCategory<T extends Prisma.product$miniCategoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.product$miniCategoryArgs<ExtArgs>>): Prisma.Prisma__miniCategoryClient<runtime.Types.Result.GetResult<Prisma.$miniCategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1734,6 +1970,7 @@ export interface productFieldRefs {
   readonly isActive: Prisma.FieldRef<"product", 'Boolean'>
   readonly categoryId: Prisma.FieldRef<"product", 'Int'>
   readonly brandId: Prisma.FieldRef<"product", 'Int'>
+  readonly miniCategoryId: Prisma.FieldRef<"product", 'Int'>
   readonly createdAt: Prisma.FieldRef<"product", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"product", 'DateTime'>
   readonly featured: Prisma.FieldRef<"product", 'Boolean'>
@@ -2132,6 +2369,25 @@ export type product$reviewArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.ReviewScalarFieldEnum | Prisma.ReviewScalarFieldEnum[]
+}
+
+/**
+ * product.miniCategory
+ */
+export type product$miniCategoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the miniCategory
+   */
+  select?: Prisma.miniCategorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the miniCategory
+   */
+  omit?: Prisma.miniCategoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.miniCategoryInclude<ExtArgs> | null
+  where?: Prisma.miniCategoryWhereInput
 }
 
 /**

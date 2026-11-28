@@ -23,10 +23,20 @@ export * from './enums.js';
  */
 export type brand = Prisma.brandModel
 /**
+ * Model shop
+ * 
+ */
+export type shop = Prisma.shopModel
+/**
  * Model category
  * 
  */
 export type category = Prisma.categoryModel
+/**
+ * Model miniCategory
+ * 
+ */
+export type miniCategory = Prisma.miniCategoryModel
 /**
  * Model order
  * 

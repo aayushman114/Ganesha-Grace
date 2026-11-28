@@ -52,7 +52,9 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   brand: 'brand',
+  shop: 'shop',
   category: 'category',
+  miniCategory: 'miniCategory',
   order: 'order',
   orderitem: 'orderitem',
   product: 'product',
@@ -88,16 +90,52 @@ export const BrandScalarFieldEnum = {
 export type BrandScalarFieldEnum = (typeof BrandScalarFieldEnum)[keyof typeof BrandScalarFieldEnum]
 
 
+export const ShopScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  slug: 'slug',
+  description: 'description',
+  imageUrl: 'imageUrl',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ShopScalarFieldEnum = (typeof ShopScalarFieldEnum)[keyof typeof ShopScalarFieldEnum]
+
+
 export const CategoryScalarFieldEnum = {
   id: 'id',
   name: 'name',
   slug: 'slug',
+  description: 'description',
+  imageUrl: 'imageUrl',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  parentId: 'parentId'
+  parentId: 'parentId',
+  shopId: 'shopId'
 } as const
 
 export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typeof CategoryScalarFieldEnum]
+
+
+export const MiniCategoryScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  slug: 'slug',
+  description: 'description',
+  imageUrl: 'imageUrl',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  categoryId: 'categoryId'
+} as const
+
+export type MiniCategoryScalarFieldEnum = (typeof MiniCategoryScalarFieldEnum)[keyof typeof MiniCategoryScalarFieldEnum]
 
 
 export const OrderScalarFieldEnum = {
@@ -150,6 +188,7 @@ export const ProductScalarFieldEnum = {
   isActive: 'isActive',
   categoryId: 'categoryId',
   brandId: 'brandId',
+  miniCategoryId: 'miniCategoryId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   featured: 'featured',
@@ -238,12 +277,34 @@ export const NullsOrder = {
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 
 
+export const shopOrderByRelevanceFieldEnum = {
+  name: 'name',
+  slug: 'slug',
+  description: 'description',
+  imageUrl: 'imageUrl'
+} as const
+
+export type shopOrderByRelevanceFieldEnum = (typeof shopOrderByRelevanceFieldEnum)[keyof typeof shopOrderByRelevanceFieldEnum]
+
+
 export const categoryOrderByRelevanceFieldEnum = {
   name: 'name',
-  slug: 'slug'
+  slug: 'slug',
+  description: 'description',
+  imageUrl: 'imageUrl'
 } as const
 
 export type categoryOrderByRelevanceFieldEnum = (typeof categoryOrderByRelevanceFieldEnum)[keyof typeof categoryOrderByRelevanceFieldEnum]
+
+
+export const miniCategoryOrderByRelevanceFieldEnum = {
+  name: 'name',
+  slug: 'slug',
+  description: 'description',
+  imageUrl: 'imageUrl'
+} as const
+
+export type miniCategoryOrderByRelevanceFieldEnum = (typeof miniCategoryOrderByRelevanceFieldEnum)[keyof typeof miniCategoryOrderByRelevanceFieldEnum]
 
 
 export const orderOrderByRelevanceFieldEnum = {

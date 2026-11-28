@@ -20,7 +20,8 @@
       "Bash(curl -s http://127.0.0.1:3002/api/admin/dashboard -b admin_cookies2.txt)",
       "Bash(curl -s http://127.0.0.1:5501/my-orders.html)",
       "Bash(curl -s http://127.0.0.1:5501/admin-login.html)",
-      "Bash(curl -s http://127.0.0.1:5501/admin.html)"
+      "Bash(curl -s http://127.0.0.1:5501/admin.html)",
+      "Bash(curl -s \"http://127.0.0.1:3002/api/products/1\")"
     ],
     "additionalDirectories": [
       "c:\\Users\\pujan\\.claude\\projects\\c--Users-pujan-OneDrive-Documents-Project-Ganesh-Grace\\memory"

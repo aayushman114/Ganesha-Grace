@@ -9,7 +9,9 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/brand.js'
+export type * from './models/shop.js'
 export type * from './models/category.js'
+export type * from './models/miniCategory.js'
 export type * from './models/order.js'
 export type * from './models/orderitem.js'
 export type * from './models/product.js'

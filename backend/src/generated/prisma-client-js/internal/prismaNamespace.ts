@@ -398,7 +398,9 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   brand: 'brand',
+  shop: 'shop',
   category: 'category',
+  miniCategory: 'miniCategory',
   order: 'order',
   orderitem: 'orderitem',
   product: 'product',
@@ -421,7 +423,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "brand" | "category" | "order" | "orderitem" | "product" | "session" | "user" | "review" | "heroBanner"
+    modelProps: "brand" | "shop" | "category" | "miniCategory" | "order" | "orderitem" | "product" | "session" | "user" | "review" | "heroBanner"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -491,6 +493,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    shop: {
+      payload: Prisma.$shopPayload<ExtArgs>
+      fields: Prisma.shopFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.shopFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$shopPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.shopFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$shopPayload>
+        }
+        findFirst: {
+          args: Prisma.shopFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$shopPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.shopFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$shopPayload>
+        }
+        findMany: {
+          args: Prisma.shopFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$shopPayload>[]
+        }
+        create: {
+          args: Prisma.shopCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$shopPayload>
+        }
+        createMany: {
+          args: Prisma.shopCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.shopDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$shopPayload>
+        }
+        update: {
+          args: Prisma.shopUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$shopPayload>
+        }
+        deleteMany: {
+          args: Prisma.shopDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.shopUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.shopUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$shopPayload>
+        }
+        aggregate: {
+          args: Prisma.ShopAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateShop>
+        }
+        groupBy: {
+          args: Prisma.shopGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ShopGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.shopCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ShopCountAggregateOutputType> | number
+        }
+      }
+    }
     category: {
       payload: Prisma.$categoryPayload<ExtArgs>
       fields: Prisma.categoryFieldRefs
@@ -554,6 +622,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.categoryCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.CategoryCountAggregateOutputType> | number
+        }
+      }
+    }
+    miniCategory: {
+      payload: Prisma.$miniCategoryPayload<ExtArgs>
+      fields: Prisma.miniCategoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.miniCategoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$miniCategoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.miniCategoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$miniCategoryPayload>
+        }
+        findFirst: {
+          args: Prisma.miniCategoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$miniCategoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.miniCategoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$miniCategoryPayload>
+        }
+        findMany: {
+          args: Prisma.miniCategoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$miniCategoryPayload>[]
+        }
+        create: {
+          args: Prisma.miniCategoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$miniCategoryPayload>
+        }
+        createMany: {
+          args: Prisma.miniCategoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.miniCategoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$miniCategoryPayload>
+        }
+        update: {
+          args: Prisma.miniCategoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$miniCategoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.miniCategoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.miniCategoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.miniCategoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$miniCategoryPayload>
+        }
+        aggregate: {
+          args: Prisma.MiniCategoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMiniCategory>
+        }
+        groupBy: {
+          args: Prisma.miniCategoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MiniCategoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.miniCategoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MiniCategoryCountAggregateOutputType> | number
         }
       }
     }
@@ -1068,16 +1202,52 @@ export const BrandScalarFieldEnum = {
 export type BrandScalarFieldEnum = (typeof BrandScalarFieldEnum)[keyof typeof BrandScalarFieldEnum]
 
 
+export const ShopScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  slug: 'slug',
+  description: 'description',
+  imageUrl: 'imageUrl',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ShopScalarFieldEnum = (typeof ShopScalarFieldEnum)[keyof typeof ShopScalarFieldEnum]
+
+
 export const CategoryScalarFieldEnum = {
   id: 'id',
   name: 'name',
   slug: 'slug',
+  description: 'description',
+  imageUrl: 'imageUrl',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  parentId: 'parentId'
+  parentId: 'parentId',
+  shopId: 'shopId'
 } as const
 
 export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typeof CategoryScalarFieldEnum]
+
+
+export const MiniCategoryScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  slug: 'slug',
+  description: 'description',
+  imageUrl: 'imageUrl',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  categoryId: 'categoryId'
+} as const
+
+export type MiniCategoryScalarFieldEnum = (typeof MiniCategoryScalarFieldEnum)[keyof typeof MiniCategoryScalarFieldEnum]
 
 
 export const OrderScalarFieldEnum = {
@@ -1130,6 +1300,7 @@ export const ProductScalarFieldEnum = {
   isActive: 'isActive',
   categoryId: 'categoryId',
   brandId: 'brandId',
+  miniCategoryId: 'miniCategoryId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   featured: 'featured',
@@ -1218,12 +1389,34 @@ export const NullsOrder = {
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 
 
+export const shopOrderByRelevanceFieldEnum = {
+  name: 'name',
+  slug: 'slug',
+  description: 'description',
+  imageUrl: 'imageUrl'
+} as const
+
+export type shopOrderByRelevanceFieldEnum = (typeof shopOrderByRelevanceFieldEnum)[keyof typeof shopOrderByRelevanceFieldEnum]
+
+
 export const categoryOrderByRelevanceFieldEnum = {
   name: 'name',
-  slug: 'slug'
+  slug: 'slug',
+  description: 'description',
+  imageUrl: 'imageUrl'
 } as const
 
 export type categoryOrderByRelevanceFieldEnum = (typeof categoryOrderByRelevanceFieldEnum)[keyof typeof categoryOrderByRelevanceFieldEnum]
+
+
+export const miniCategoryOrderByRelevanceFieldEnum = {
+  name: 'name',
+  slug: 'slug',
+  description: 'description',
+  imageUrl: 'imageUrl'
+} as const
+
+export type miniCategoryOrderByRelevanceFieldEnum = (typeof miniCategoryOrderByRelevanceFieldEnum)[keyof typeof miniCategoryOrderByRelevanceFieldEnum]
 
 
 export const orderOrderByRelevanceFieldEnum = {
@@ -1323,16 +1516,16 @@ export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
 
 
 /**
- * Reference to a field of type 'Decimal'
+ * Reference to a field of type 'Boolean'
  */
-export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal'>
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 
 /**
- * Reference to a field of type 'Boolean'
+ * Reference to a field of type 'Decimal'
  */
-export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal'>
     
 
 
@@ -1494,7 +1687,9 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   brand?: Prisma.brandOmit
+  shop?: Prisma.shopOmit
   category?: Prisma.categoryOmit
+  miniCategory?: Prisma.miniCategoryOmit
   order?: Prisma.orderOmit
   orderitem?: Prisma.orderitemOmit
   product?: Prisma.productOmit

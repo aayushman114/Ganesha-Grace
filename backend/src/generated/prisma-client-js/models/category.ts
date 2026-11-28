@@ -28,78 +28,116 @@ export type AggregateCategory = {
 
 export type CategoryAvgAggregateOutputType = {
   id: number | null
+  sortOrder: number | null
   parentId: number | null
+  shopId: number | null
 }
 
 export type CategorySumAggregateOutputType = {
   id: number | null
+  sortOrder: number | null
   parentId: number | null
+  shopId: number | null
 }
 
 export type CategoryMinAggregateOutputType = {
   id: number | null
   name: string | null
   slug: string | null
+  description: string | null
+  imageUrl: string | null
+  isActive: boolean | null
+  sortOrder: number | null
   createdAt: Date | null
   updatedAt: Date | null
   parentId: number | null
+  shopId: number | null
 }
 
 export type CategoryMaxAggregateOutputType = {
   id: number | null
   name: string | null
   slug: string | null
+  description: string | null
+  imageUrl: string | null
+  isActive: boolean | null
+  sortOrder: number | null
   createdAt: Date | null
   updatedAt: Date | null
   parentId: number | null
+  shopId: number | null
 }
 
 export type CategoryCountAggregateOutputType = {
   id: number
   name: number
   slug: number
+  description: number
+  imageUrl: number
+  isActive: number
+  sortOrder: number
   createdAt: number
   updatedAt: number
   parentId: number
+  shopId: number
   _all: number
 }
 
 
 export type CategoryAvgAggregateInputType = {
   id?: true
+  sortOrder?: true
   parentId?: true
+  shopId?: true
 }
 
 export type CategorySumAggregateInputType = {
   id?: true
+  sortOrder?: true
   parentId?: true
+  shopId?: true
 }
 
 export type CategoryMinAggregateInputType = {
   id?: true
   name?: true
   slug?: true
+  description?: true
+  imageUrl?: true
+  isActive?: true
+  sortOrder?: true
   createdAt?: true
   updatedAt?: true
   parentId?: true
+  shopId?: true
 }
 
 export type CategoryMaxAggregateInputType = {
   id?: true
   name?: true
   slug?: true
+  description?: true
+  imageUrl?: true
+  isActive?: true
+  sortOrder?: true
   createdAt?: true
   updatedAt?: true
   parentId?: true
+  shopId?: true
 }
 
 export type CategoryCountAggregateInputType = {
   id?: true
   name?: true
   slug?: true
+  description?: true
+  imageUrl?: true
+  isActive?: true
+  sortOrder?: true
   createdAt?: true
   updatedAt?: true
   parentId?: true
+  shopId?: true
   _all?: true
 }
 
@@ -193,9 +231,14 @@ export type CategoryGroupByOutputType = {
   id: number
   name: string
   slug: string
+  description: string | null
+  imageUrl: string | null
+  isActive: boolean
+  sortOrder: number
   createdAt: Date
   updatedAt: Date
   parentId: number | null
+  shopId: number
   _count: CategoryCountAggregateOutputType | null
   _avg: CategoryAvgAggregateOutputType | null
   _sum: CategorySumAggregateOutputType | null
@@ -225,24 +268,38 @@ export type categoryWhereInput = {
   id?: Prisma.IntFilter<"category"> | number
   name?: Prisma.StringFilter<"category"> | string
   slug?: Prisma.StringFilter<"category"> | string
+  description?: Prisma.StringNullableFilter<"category"> | string | null
+  imageUrl?: Prisma.StringNullableFilter<"category"> | string | null
+  isActive?: Prisma.BoolFilter<"category"> | boolean
+  sortOrder?: Prisma.IntFilter<"category"> | number
   createdAt?: Prisma.DateTimeFilter<"category"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"category"> | Date | string
   parentId?: Prisma.IntNullableFilter<"category"> | number | null
+  shopId?: Prisma.IntFilter<"category"> | number
   category?: Prisma.XOR<Prisma.CategoryNullableScalarRelationFilter, Prisma.categoryWhereInput> | null
   other_category?: Prisma.CategoryListRelationFilter
   product?: Prisma.ProductListRelationFilter
+  miniCategory?: Prisma.MiniCategoryListRelationFilter
+  shop?: Prisma.XOR<Prisma.ShopScalarRelationFilter, Prisma.shopWhereInput>
 }
 
 export type categoryOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
+  imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  isActive?: Prisma.SortOrder
+  sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   parentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  shopId?: Prisma.SortOrder
   category?: Prisma.categoryOrderByWithRelationInput
   other_category?: Prisma.categoryOrderByRelationAggregateInput
   product?: Prisma.productOrderByRelationAggregateInput
+  miniCategory?: Prisma.miniCategoryOrderByRelationAggregateInput
+  shop?: Prisma.shopOrderByWithRelationInput
   _relevance?: Prisma.categoryOrderByRelevanceInput
 }
 
@@ -254,21 +311,33 @@ export type categoryWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.categoryWhereInput[]
   NOT?: Prisma.categoryWhereInput | Prisma.categoryWhereInput[]
   name?: Prisma.StringFilter<"category"> | string
+  description?: Prisma.StringNullableFilter<"category"> | string | null
+  imageUrl?: Prisma.StringNullableFilter<"category"> | string | null
+  isActive?: Prisma.BoolFilter<"category"> | boolean
+  sortOrder?: Prisma.IntFilter<"category"> | number
   createdAt?: Prisma.DateTimeFilter<"category"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"category"> | Date | string
   parentId?: Prisma.IntNullableFilter<"category"> | number | null
+  shopId?: Prisma.IntFilter<"category"> | number
   category?: Prisma.XOR<Prisma.CategoryNullableScalarRelationFilter, Prisma.categoryWhereInput> | null
   other_category?: Prisma.CategoryListRelationFilter
   product?: Prisma.ProductListRelationFilter
+  miniCategory?: Prisma.MiniCategoryListRelationFilter
+  shop?: Prisma.XOR<Prisma.ShopScalarRelationFilter, Prisma.shopWhereInput>
 }, "id" | "slug" | "parentId_name">
 
 export type categoryOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
+  imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  isActive?: Prisma.SortOrder
+  sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   parentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  shopId?: Prisma.SortOrder
   _count?: Prisma.categoryCountOrderByAggregateInput
   _avg?: Prisma.categoryAvgOrderByAggregateInput
   _max?: Prisma.categoryMaxOrderByAggregateInput
@@ -283,65 +352,103 @@ export type categoryScalarWhereWithAggregatesInput = {
   id?: Prisma.IntWithAggregatesFilter<"category"> | number
   name?: Prisma.StringWithAggregatesFilter<"category"> | string
   slug?: Prisma.StringWithAggregatesFilter<"category"> | string
+  description?: Prisma.StringNullableWithAggregatesFilter<"category"> | string | null
+  imageUrl?: Prisma.StringNullableWithAggregatesFilter<"category"> | string | null
+  isActive?: Prisma.BoolWithAggregatesFilter<"category"> | boolean
+  sortOrder?: Prisma.IntWithAggregatesFilter<"category"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"category"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"category"> | Date | string
   parentId?: Prisma.IntNullableWithAggregatesFilter<"category"> | number | null
+  shopId?: Prisma.IntWithAggregatesFilter<"category"> | number
 }
 
 export type categoryCreateInput = {
   name: string
   slug: string
+  description?: string | null
+  imageUrl?: string | null
+  isActive?: boolean
+  sortOrder?: number
   createdAt?: Date | string
-  updatedAt: Date | string
+  updatedAt?: Date | string
   category?: Prisma.categoryCreateNestedOneWithoutOther_categoryInput
   other_category?: Prisma.categoryCreateNestedManyWithoutCategoryInput
   product?: Prisma.productCreateNestedManyWithoutCategoryInput
+  miniCategory?: Prisma.miniCategoryCreateNestedManyWithoutCategoryInput
+  shop: Prisma.shopCreateNestedOneWithoutCategoryInput
 }
 
 export type categoryUncheckedCreateInput = {
   id?: number
   name: string
   slug: string
+  description?: string | null
+  imageUrl?: string | null
+  isActive?: boolean
+  sortOrder?: number
   createdAt?: Date | string
-  updatedAt: Date | string
+  updatedAt?: Date | string
   parentId?: number | null
+  shopId: number
   other_category?: Prisma.categoryUncheckedCreateNestedManyWithoutCategoryInput
   product?: Prisma.productUncheckedCreateNestedManyWithoutCategoryInput
+  miniCategory?: Prisma.miniCategoryUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type categoryUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.categoryUpdateOneWithoutOther_categoryNestedInput
   other_category?: Prisma.categoryUpdateManyWithoutCategoryNestedInput
   product?: Prisma.productUpdateManyWithoutCategoryNestedInput
+  miniCategory?: Prisma.miniCategoryUpdateManyWithoutCategoryNestedInput
+  shop?: Prisma.shopUpdateOneRequiredWithoutCategoryNestedInput
 }
 
 export type categoryUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   parentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  shopId?: Prisma.IntFieldUpdateOperationsInput | number
   other_category?: Prisma.categoryUncheckedUpdateManyWithoutCategoryNestedInput
   product?: Prisma.productUncheckedUpdateManyWithoutCategoryNestedInput
+  miniCategory?: Prisma.miniCategoryUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type categoryCreateManyInput = {
   id?: number
   name: string
   slug: string
+  description?: string | null
+  imageUrl?: string | null
+  isActive?: boolean
+  sortOrder?: number
   createdAt?: Date | string
-  updatedAt: Date | string
+  updatedAt?: Date | string
   parentId?: number | null
+  shopId: number
 }
 
 export type categoryUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -350,14 +457,14 @@ export type categoryUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   parentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-}
-
-export type CategoryNullableScalarRelationFilter = {
-  is?: Prisma.categoryWhereInput | null
-  isNot?: Prisma.categoryWhereInput | null
+  shopId?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type CategoryListRelationFilter = {
@@ -368,6 +475,11 @@ export type CategoryListRelationFilter = {
 
 export type categoryOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type CategoryNullableScalarRelationFilter = {
+  is?: Prisma.categoryWhereInput | null
+  isNot?: Prisma.categoryWhereInput | null
 }
 
 export type categoryOrderByRelevanceInput = {
@@ -385,42 +497,103 @@ export type categoryCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  description?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
+  sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   parentId?: Prisma.SortOrder
+  shopId?: Prisma.SortOrder
 }
 
 export type categoryAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  sortOrder?: Prisma.SortOrder
   parentId?: Prisma.SortOrder
+  shopId?: Prisma.SortOrder
 }
 
 export type categoryMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  description?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
+  sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   parentId?: Prisma.SortOrder
+  shopId?: Prisma.SortOrder
 }
 
 export type categoryMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  description?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
+  sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   parentId?: Prisma.SortOrder
+  shopId?: Prisma.SortOrder
 }
 
 export type categorySumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  sortOrder?: Prisma.SortOrder
   parentId?: Prisma.SortOrder
+  shopId?: Prisma.SortOrder
 }
 
 export type CategoryScalarRelationFilter = {
   is?: Prisma.categoryWhereInput
   isNot?: Prisma.categoryWhereInput
+}
+
+export type categoryCreateNestedManyWithoutShopInput = {
+  create?: Prisma.XOR<Prisma.categoryCreateWithoutShopInput, Prisma.categoryUncheckedCreateWithoutShopInput> | Prisma.categoryCreateWithoutShopInput[] | Prisma.categoryUncheckedCreateWithoutShopInput[]
+  connectOrCreate?: Prisma.categoryCreateOrConnectWithoutShopInput | Prisma.categoryCreateOrConnectWithoutShopInput[]
+  createMany?: Prisma.categoryCreateManyShopInputEnvelope
+  connect?: Prisma.categoryWhereUniqueInput | Prisma.categoryWhereUniqueInput[]
+}
+
+export type categoryUncheckedCreateNestedManyWithoutShopInput = {
+  create?: Prisma.XOR<Prisma.categoryCreateWithoutShopInput, Prisma.categoryUncheckedCreateWithoutShopInput> | Prisma.categoryCreateWithoutShopInput[] | Prisma.categoryUncheckedCreateWithoutShopInput[]
+  connectOrCreate?: Prisma.categoryCreateOrConnectWithoutShopInput | Prisma.categoryCreateOrConnectWithoutShopInput[]
+  createMany?: Prisma.categoryCreateManyShopInputEnvelope
+  connect?: Prisma.categoryWhereUniqueInput | Prisma.categoryWhereUniqueInput[]
+}
+
+export type categoryUpdateManyWithoutShopNestedInput = {
+  create?: Prisma.XOR<Prisma.categoryCreateWithoutShopInput, Prisma.categoryUncheckedCreateWithoutShopInput> | Prisma.categoryCreateWithoutShopInput[] | Prisma.categoryUncheckedCreateWithoutShopInput[]
+  connectOrCreate?: Prisma.categoryCreateOrConnectWithoutShopInput | Prisma.categoryCreateOrConnectWithoutShopInput[]
+  upsert?: Prisma.categoryUpsertWithWhereUniqueWithoutShopInput | Prisma.categoryUpsertWithWhereUniqueWithoutShopInput[]
+  createMany?: Prisma.categoryCreateManyShopInputEnvelope
+  set?: Prisma.categoryWhereUniqueInput | Prisma.categoryWhereUniqueInput[]
+  disconnect?: Prisma.categoryWhereUniqueInput | Prisma.categoryWhereUniqueInput[]
+  delete?: Prisma.categoryWhereUniqueInput | Prisma.categoryWhereUniqueInput[]
+  connect?: Prisma.categoryWhereUniqueInput | Prisma.categoryWhereUniqueInput[]
+  update?: Prisma.categoryUpdateWithWhereUniqueWithoutShopInput | Prisma.categoryUpdateWithWhereUniqueWithoutShopInput[]
+  updateMany?: Prisma.categoryUpdateManyWithWhereWithoutShopInput | Prisma.categoryUpdateManyWithWhereWithoutShopInput[]
+  deleteMany?: Prisma.categoryScalarWhereInput | Prisma.categoryScalarWhereInput[]
+}
+
+export type categoryUncheckedUpdateManyWithoutShopNestedInput = {
+  create?: Prisma.XOR<Prisma.categoryCreateWithoutShopInput, Prisma.categoryUncheckedCreateWithoutShopInput> | Prisma.categoryCreateWithoutShopInput[] | Prisma.categoryUncheckedCreateWithoutShopInput[]
+  connectOrCreate?: Prisma.categoryCreateOrConnectWithoutShopInput | Prisma.categoryCreateOrConnectWithoutShopInput[]
+  upsert?: Prisma.categoryUpsertWithWhereUniqueWithoutShopInput | Prisma.categoryUpsertWithWhereUniqueWithoutShopInput[]
+  createMany?: Prisma.categoryCreateManyShopInputEnvelope
+  set?: Prisma.categoryWhereUniqueInput | Prisma.categoryWhereUniqueInput[]
+  disconnect?: Prisma.categoryWhereUniqueInput | Prisma.categoryWhereUniqueInput[]
+  delete?: Prisma.categoryWhereUniqueInput | Prisma.categoryWhereUniqueInput[]
+  connect?: Prisma.categoryWhereUniqueInput | Prisma.categoryWhereUniqueInput[]
+  update?: Prisma.categoryUpdateWithWhereUniqueWithoutShopInput | Prisma.categoryUpdateWithWhereUniqueWithoutShopInput[]
+  updateMany?: Prisma.categoryUpdateManyWithWhereWithoutShopInput | Prisma.categoryUpdateManyWithWhereWithoutShopInput[]
+  deleteMany?: Prisma.categoryScalarWhereInput | Prisma.categoryScalarWhereInput[]
 }
 
 export type categoryCreateNestedOneWithoutOther_categoryInput = {
@@ -489,6 +662,20 @@ export type categoryUncheckedUpdateManyWithoutCategoryNestedInput = {
   deleteMany?: Prisma.categoryScalarWhereInput | Prisma.categoryScalarWhereInput[]
 }
 
+export type categoryCreateNestedOneWithoutMiniCategoryInput = {
+  create?: Prisma.XOR<Prisma.categoryCreateWithoutMiniCategoryInput, Prisma.categoryUncheckedCreateWithoutMiniCategoryInput>
+  connectOrCreate?: Prisma.categoryCreateOrConnectWithoutMiniCategoryInput
+  connect?: Prisma.categoryWhereUniqueInput
+}
+
+export type categoryUpdateOneRequiredWithoutMiniCategoryNestedInput = {
+  create?: Prisma.XOR<Prisma.categoryCreateWithoutMiniCategoryInput, Prisma.categoryUncheckedCreateWithoutMiniCategoryInput>
+  connectOrCreate?: Prisma.categoryCreateOrConnectWithoutMiniCategoryInput
+  upsert?: Prisma.categoryUpsertWithoutMiniCategoryInput
+  connect?: Prisma.categoryWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.categoryUpdateToOneWithWhereWithoutMiniCategoryInput, Prisma.categoryUpdateWithoutMiniCategoryInput>, Prisma.categoryUncheckedUpdateWithoutMiniCategoryInput>
+}
+
 export type categoryCreateNestedOneWithoutProductInput = {
   create?: Prisma.XOR<Prisma.categoryCreateWithoutProductInput, Prisma.categoryUncheckedCreateWithoutProductInput>
   connectOrCreate?: Prisma.categoryCreateOrConnectWithoutProductInput
@@ -503,23 +690,109 @@ export type categoryUpdateOneRequiredWithoutProductNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.categoryUpdateToOneWithWhereWithoutProductInput, Prisma.categoryUpdateWithoutProductInput>, Prisma.categoryUncheckedUpdateWithoutProductInput>
 }
 
+export type categoryCreateWithoutShopInput = {
+  name: string
+  slug: string
+  description?: string | null
+  imageUrl?: string | null
+  isActive?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  category?: Prisma.categoryCreateNestedOneWithoutOther_categoryInput
+  other_category?: Prisma.categoryCreateNestedManyWithoutCategoryInput
+  product?: Prisma.productCreateNestedManyWithoutCategoryInput
+  miniCategory?: Prisma.miniCategoryCreateNestedManyWithoutCategoryInput
+}
+
+export type categoryUncheckedCreateWithoutShopInput = {
+  id?: number
+  name: string
+  slug: string
+  description?: string | null
+  imageUrl?: string | null
+  isActive?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  parentId?: number | null
+  other_category?: Prisma.categoryUncheckedCreateNestedManyWithoutCategoryInput
+  product?: Prisma.productUncheckedCreateNestedManyWithoutCategoryInput
+  miniCategory?: Prisma.miniCategoryUncheckedCreateNestedManyWithoutCategoryInput
+}
+
+export type categoryCreateOrConnectWithoutShopInput = {
+  where: Prisma.categoryWhereUniqueInput
+  create: Prisma.XOR<Prisma.categoryCreateWithoutShopInput, Prisma.categoryUncheckedCreateWithoutShopInput>
+}
+
+export type categoryCreateManyShopInputEnvelope = {
+  data: Prisma.categoryCreateManyShopInput | Prisma.categoryCreateManyShopInput[]
+  skipDuplicates?: boolean
+}
+
+export type categoryUpsertWithWhereUniqueWithoutShopInput = {
+  where: Prisma.categoryWhereUniqueInput
+  update: Prisma.XOR<Prisma.categoryUpdateWithoutShopInput, Prisma.categoryUncheckedUpdateWithoutShopInput>
+  create: Prisma.XOR<Prisma.categoryCreateWithoutShopInput, Prisma.categoryUncheckedCreateWithoutShopInput>
+}
+
+export type categoryUpdateWithWhereUniqueWithoutShopInput = {
+  where: Prisma.categoryWhereUniqueInput
+  data: Prisma.XOR<Prisma.categoryUpdateWithoutShopInput, Prisma.categoryUncheckedUpdateWithoutShopInput>
+}
+
+export type categoryUpdateManyWithWhereWithoutShopInput = {
+  where: Prisma.categoryScalarWhereInput
+  data: Prisma.XOR<Prisma.categoryUpdateManyMutationInput, Prisma.categoryUncheckedUpdateManyWithoutShopInput>
+}
+
+export type categoryScalarWhereInput = {
+  AND?: Prisma.categoryScalarWhereInput | Prisma.categoryScalarWhereInput[]
+  OR?: Prisma.categoryScalarWhereInput[]
+  NOT?: Prisma.categoryScalarWhereInput | Prisma.categoryScalarWhereInput[]
+  id?: Prisma.IntFilter<"category"> | number
+  name?: Prisma.StringFilter<"category"> | string
+  slug?: Prisma.StringFilter<"category"> | string
+  description?: Prisma.StringNullableFilter<"category"> | string | null
+  imageUrl?: Prisma.StringNullableFilter<"category"> | string | null
+  isActive?: Prisma.BoolFilter<"category"> | boolean
+  sortOrder?: Prisma.IntFilter<"category"> | number
+  createdAt?: Prisma.DateTimeFilter<"category"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"category"> | Date | string
+  parentId?: Prisma.IntNullableFilter<"category"> | number | null
+  shopId?: Prisma.IntFilter<"category"> | number
+}
+
 export type categoryCreateWithoutOther_categoryInput = {
   name: string
   slug: string
+  description?: string | null
+  imageUrl?: string | null
+  isActive?: boolean
+  sortOrder?: number
   createdAt?: Date | string
-  updatedAt: Date | string
+  updatedAt?: Date | string
   category?: Prisma.categoryCreateNestedOneWithoutOther_categoryInput
   product?: Prisma.productCreateNestedManyWithoutCategoryInput
+  miniCategory?: Prisma.miniCategoryCreateNestedManyWithoutCategoryInput
+  shop: Prisma.shopCreateNestedOneWithoutCategoryInput
 }
 
 export type categoryUncheckedCreateWithoutOther_categoryInput = {
   id?: number
   name: string
   slug: string
+  description?: string | null
+  imageUrl?: string | null
+  isActive?: boolean
+  sortOrder?: number
   createdAt?: Date | string
-  updatedAt: Date | string
+  updatedAt?: Date | string
   parentId?: number | null
+  shopId: number
   product?: Prisma.productUncheckedCreateNestedManyWithoutCategoryInput
+  miniCategory?: Prisma.miniCategoryUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type categoryCreateOrConnectWithoutOther_categoryInput = {
@@ -530,20 +803,32 @@ export type categoryCreateOrConnectWithoutOther_categoryInput = {
 export type categoryCreateWithoutCategoryInput = {
   name: string
   slug: string
+  description?: string | null
+  imageUrl?: string | null
+  isActive?: boolean
+  sortOrder?: number
   createdAt?: Date | string
-  updatedAt: Date | string
+  updatedAt?: Date | string
   other_category?: Prisma.categoryCreateNestedManyWithoutCategoryInput
   product?: Prisma.productCreateNestedManyWithoutCategoryInput
+  miniCategory?: Prisma.miniCategoryCreateNestedManyWithoutCategoryInput
+  shop: Prisma.shopCreateNestedOneWithoutCategoryInput
 }
 
 export type categoryUncheckedCreateWithoutCategoryInput = {
   id?: number
   name: string
   slug: string
+  description?: string | null
+  imageUrl?: string | null
+  isActive?: boolean
+  sortOrder?: number
   createdAt?: Date | string
-  updatedAt: Date | string
+  updatedAt?: Date | string
+  shopId: number
   other_category?: Prisma.categoryUncheckedCreateNestedManyWithoutCategoryInput
   product?: Prisma.productUncheckedCreateNestedManyWithoutCategoryInput
+  miniCategory?: Prisma.miniCategoryUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type categoryCreateOrConnectWithoutCategoryInput = {
@@ -570,20 +855,32 @@ export type categoryUpdateToOneWithWhereWithoutOther_categoryInput = {
 export type categoryUpdateWithoutOther_categoryInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.categoryUpdateOneWithoutOther_categoryNestedInput
   product?: Prisma.productUpdateManyWithoutCategoryNestedInput
+  miniCategory?: Prisma.miniCategoryUpdateManyWithoutCategoryNestedInput
+  shop?: Prisma.shopUpdateOneRequiredWithoutCategoryNestedInput
 }
 
 export type categoryUncheckedUpdateWithoutOther_categoryInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   parentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  shopId?: Prisma.IntFieldUpdateOperationsInput | number
   product?: Prisma.productUncheckedUpdateManyWithoutCategoryNestedInput
+  miniCategory?: Prisma.miniCategoryUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type categoryUpsertWithWhereUniqueWithoutCategoryInput = {
@@ -602,35 +899,113 @@ export type categoryUpdateManyWithWhereWithoutCategoryInput = {
   data: Prisma.XOR<Prisma.categoryUpdateManyMutationInput, Prisma.categoryUncheckedUpdateManyWithoutCategoryInput>
 }
 
-export type categoryScalarWhereInput = {
-  AND?: Prisma.categoryScalarWhereInput | Prisma.categoryScalarWhereInput[]
-  OR?: Prisma.categoryScalarWhereInput[]
-  NOT?: Prisma.categoryScalarWhereInput | Prisma.categoryScalarWhereInput[]
-  id?: Prisma.IntFilter<"category"> | number
-  name?: Prisma.StringFilter<"category"> | string
-  slug?: Prisma.StringFilter<"category"> | string
-  createdAt?: Prisma.DateTimeFilter<"category"> | Date | string
-  updatedAt?: Prisma.DateTimeFilter<"category"> | Date | string
-  parentId?: Prisma.IntNullableFilter<"category"> | number | null
+export type categoryCreateWithoutMiniCategoryInput = {
+  name: string
+  slug: string
+  description?: string | null
+  imageUrl?: string | null
+  isActive?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  category?: Prisma.categoryCreateNestedOneWithoutOther_categoryInput
+  other_category?: Prisma.categoryCreateNestedManyWithoutCategoryInput
+  product?: Prisma.productCreateNestedManyWithoutCategoryInput
+  shop: Prisma.shopCreateNestedOneWithoutCategoryInput
+}
+
+export type categoryUncheckedCreateWithoutMiniCategoryInput = {
+  id?: number
+  name: string
+  slug: string
+  description?: string | null
+  imageUrl?: string | null
+  isActive?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  parentId?: number | null
+  shopId: number
+  other_category?: Prisma.categoryUncheckedCreateNestedManyWithoutCategoryInput
+  product?: Prisma.productUncheckedCreateNestedManyWithoutCategoryInput
+}
+
+export type categoryCreateOrConnectWithoutMiniCategoryInput = {
+  where: Prisma.categoryWhereUniqueInput
+  create: Prisma.XOR<Prisma.categoryCreateWithoutMiniCategoryInput, Prisma.categoryUncheckedCreateWithoutMiniCategoryInput>
+}
+
+export type categoryUpsertWithoutMiniCategoryInput = {
+  update: Prisma.XOR<Prisma.categoryUpdateWithoutMiniCategoryInput, Prisma.categoryUncheckedUpdateWithoutMiniCategoryInput>
+  create: Prisma.XOR<Prisma.categoryCreateWithoutMiniCategoryInput, Prisma.categoryUncheckedCreateWithoutMiniCategoryInput>
+  where?: Prisma.categoryWhereInput
+}
+
+export type categoryUpdateToOneWithWhereWithoutMiniCategoryInput = {
+  where?: Prisma.categoryWhereInput
+  data: Prisma.XOR<Prisma.categoryUpdateWithoutMiniCategoryInput, Prisma.categoryUncheckedUpdateWithoutMiniCategoryInput>
+}
+
+export type categoryUpdateWithoutMiniCategoryInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.categoryUpdateOneWithoutOther_categoryNestedInput
+  other_category?: Prisma.categoryUpdateManyWithoutCategoryNestedInput
+  product?: Prisma.productUpdateManyWithoutCategoryNestedInput
+  shop?: Prisma.shopUpdateOneRequiredWithoutCategoryNestedInput
+}
+
+export type categoryUncheckedUpdateWithoutMiniCategoryInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  shopId?: Prisma.IntFieldUpdateOperationsInput | number
+  other_category?: Prisma.categoryUncheckedUpdateManyWithoutCategoryNestedInput
+  product?: Prisma.productUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type categoryCreateWithoutProductInput = {
   name: string
   slug: string
+  description?: string | null
+  imageUrl?: string | null
+  isActive?: boolean
+  sortOrder?: number
   createdAt?: Date | string
-  updatedAt: Date | string
+  updatedAt?: Date | string
   category?: Prisma.categoryCreateNestedOneWithoutOther_categoryInput
   other_category?: Prisma.categoryCreateNestedManyWithoutCategoryInput
+  miniCategory?: Prisma.miniCategoryCreateNestedManyWithoutCategoryInput
+  shop: Prisma.shopCreateNestedOneWithoutCategoryInput
 }
 
 export type categoryUncheckedCreateWithoutProductInput = {
   id?: number
   name: string
   slug: string
+  description?: string | null
+  imageUrl?: string | null
+  isActive?: boolean
+  sortOrder?: number
   createdAt?: Date | string
-  updatedAt: Date | string
+  updatedAt?: Date | string
   parentId?: number | null
+  shopId: number
   other_category?: Prisma.categoryUncheckedCreateNestedManyWithoutCategoryInput
+  miniCategory?: Prisma.miniCategoryUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type categoryCreateOrConnectWithoutProductInput = {
@@ -652,55 +1027,146 @@ export type categoryUpdateToOneWithWhereWithoutProductInput = {
 export type categoryUpdateWithoutProductInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.categoryUpdateOneWithoutOther_categoryNestedInput
   other_category?: Prisma.categoryUpdateManyWithoutCategoryNestedInput
+  miniCategory?: Prisma.miniCategoryUpdateManyWithoutCategoryNestedInput
+  shop?: Prisma.shopUpdateOneRequiredWithoutCategoryNestedInput
 }
 
 export type categoryUncheckedUpdateWithoutProductInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  shopId?: Prisma.IntFieldUpdateOperationsInput | number
+  other_category?: Prisma.categoryUncheckedUpdateManyWithoutCategoryNestedInput
+  miniCategory?: Prisma.miniCategoryUncheckedUpdateManyWithoutCategoryNestedInput
+}
+
+export type categoryCreateManyShopInput = {
+  id?: number
+  name: string
+  slug: string
+  description?: string | null
+  imageUrl?: string | null
+  isActive?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  parentId?: number | null
+}
+
+export type categoryUpdateWithoutShopInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.categoryUpdateOneWithoutOther_categoryNestedInput
+  other_category?: Prisma.categoryUpdateManyWithoutCategoryNestedInput
+  product?: Prisma.productUpdateManyWithoutCategoryNestedInput
+  miniCategory?: Prisma.miniCategoryUpdateManyWithoutCategoryNestedInput
+}
+
+export type categoryUncheckedUpdateWithoutShopInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   parentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   other_category?: Prisma.categoryUncheckedUpdateManyWithoutCategoryNestedInput
+  product?: Prisma.productUncheckedUpdateManyWithoutCategoryNestedInput
+  miniCategory?: Prisma.miniCategoryUncheckedUpdateManyWithoutCategoryNestedInput
+}
+
+export type categoryUncheckedUpdateManyWithoutShopInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type categoryCreateManyCategoryInput = {
   id?: number
   name: string
   slug: string
+  description?: string | null
+  imageUrl?: string | null
+  isActive?: boolean
+  sortOrder?: number
   createdAt?: Date | string
-  updatedAt: Date | string
+  updatedAt?: Date | string
+  shopId: number
 }
 
 export type categoryUpdateWithoutCategoryInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   other_category?: Prisma.categoryUpdateManyWithoutCategoryNestedInput
   product?: Prisma.productUpdateManyWithoutCategoryNestedInput
+  miniCategory?: Prisma.miniCategoryUpdateManyWithoutCategoryNestedInput
+  shop?: Prisma.shopUpdateOneRequiredWithoutCategoryNestedInput
 }
 
 export type categoryUncheckedUpdateWithoutCategoryInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  shopId?: Prisma.IntFieldUpdateOperationsInput | number
   other_category?: Prisma.categoryUncheckedUpdateManyWithoutCategoryNestedInput
   product?: Prisma.productUncheckedUpdateManyWithoutCategoryNestedInput
+  miniCategory?: Prisma.miniCategoryUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type categoryUncheckedUpdateManyWithoutCategoryInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  shopId?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 
@@ -711,11 +1177,13 @@ export type categoryUncheckedUpdateManyWithoutCategoryInput = {
 export type CategoryCountOutputType = {
   other_category: number
   product: number
+  miniCategory: number
 }
 
 export type CategoryCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   other_category?: boolean | CategoryCountOutputTypeCountOther_categoryArgs
   product?: boolean | CategoryCountOutputTypeCountProductArgs
+  miniCategory?: boolean | CategoryCountOutputTypeCountMiniCategoryArgs
 }
 
 /**
@@ -742,17 +1210,31 @@ export type CategoryCountOutputTypeCountProductArgs<ExtArgs extends runtime.Type
   where?: Prisma.productWhereInput
 }
 
+/**
+ * CategoryCountOutputType without action
+ */
+export type CategoryCountOutputTypeCountMiniCategoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.miniCategoryWhereInput
+}
+
 
 export type categorySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
   slug?: boolean
+  description?: boolean
+  imageUrl?: boolean
+  isActive?: boolean
+  sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   parentId?: boolean
+  shopId?: boolean
   category?: boolean | Prisma.category$categoryArgs<ExtArgs>
   other_category?: boolean | Prisma.category$other_categoryArgs<ExtArgs>
   product?: boolean | Prisma.category$productArgs<ExtArgs>
+  miniCategory?: boolean | Prisma.category$miniCategoryArgs<ExtArgs>
+  shop?: boolean | Prisma.shopDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.CategoryCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["category"]>
 
@@ -762,16 +1244,23 @@ export type categorySelectScalar = {
   id?: boolean
   name?: boolean
   slug?: boolean
+  description?: boolean
+  imageUrl?: boolean
+  isActive?: boolean
+  sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   parentId?: boolean
+  shopId?: boolean
 }
 
-export type categoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "createdAt" | "updatedAt" | "parentId", ExtArgs["result"]["category"]>
+export type categoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "description" | "imageUrl" | "isActive" | "sortOrder" | "createdAt" | "updatedAt" | "parentId" | "shopId", ExtArgs["result"]["category"]>
 export type categoryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   category?: boolean | Prisma.category$categoryArgs<ExtArgs>
   other_category?: boolean | Prisma.category$other_categoryArgs<ExtArgs>
   product?: boolean | Prisma.category$productArgs<ExtArgs>
+  miniCategory?: boolean | Prisma.category$miniCategoryArgs<ExtArgs>
+  shop?: boolean | Prisma.shopDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.CategoryCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -781,14 +1270,21 @@ export type $categoryPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     category: Prisma.$categoryPayload<ExtArgs> | null
     other_category: Prisma.$categoryPayload<ExtArgs>[]
     product: Prisma.$productPayload<ExtArgs>[]
+    miniCategory: Prisma.$miniCategoryPayload<ExtArgs>[]
+    shop: Prisma.$shopPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     name: string
     slug: string
+    description: string | null
+    imageUrl: string | null
+    isActive: boolean
+    sortOrder: number
     createdAt: Date
     updatedAt: Date
     parentId: number | null
+    shopId: number
   }, ExtArgs["result"]["category"]>
   composites: {}
 }
@@ -1132,6 +1628,8 @@ export interface Prisma__categoryClient<T, Null = never, ExtArgs extends runtime
   category<T extends Prisma.category$categoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.category$categoryArgs<ExtArgs>>): Prisma.Prisma__categoryClient<runtime.Types.Result.GetResult<Prisma.$categoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   other_category<T extends Prisma.category$other_categoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.category$other_categoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$categoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   product<T extends Prisma.category$productArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.category$productArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$productPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  miniCategory<T extends Prisma.category$miniCategoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.category$miniCategoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$miniCategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  shop<T extends Prisma.shopDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.shopDefaultArgs<ExtArgs>>): Prisma.Prisma__shopClient<runtime.Types.Result.GetResult<Prisma.$shopPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1164,9 +1662,14 @@ export interface categoryFieldRefs {
   readonly id: Prisma.FieldRef<"category", 'Int'>
   readonly name: Prisma.FieldRef<"category", 'String'>
   readonly slug: Prisma.FieldRef<"category", 'String'>
+  readonly description: Prisma.FieldRef<"category", 'String'>
+  readonly imageUrl: Prisma.FieldRef<"category", 'String'>
+  readonly isActive: Prisma.FieldRef<"category", 'Boolean'>
+  readonly sortOrder: Prisma.FieldRef<"category", 'Int'>
   readonly createdAt: Prisma.FieldRef<"category", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"category", 'DateTime'>
   readonly parentId: Prisma.FieldRef<"category", 'Int'>
+  readonly shopId: Prisma.FieldRef<"category", 'Int'>
 }
     
 
@@ -1579,6 +2082,30 @@ export type category$productArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.ProductScalarFieldEnum | Prisma.ProductScalarFieldEnum[]
+}
+
+/**
+ * category.miniCategory
+ */
+export type category$miniCategoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the miniCategory
+   */
+  select?: Prisma.miniCategorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the miniCategory
+   */
+  omit?: Prisma.miniCategoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.miniCategoryInclude<ExtArgs> | null
+  where?: Prisma.miniCategoryWhereInput
+  orderBy?: Prisma.miniCategoryOrderByWithRelationInput | Prisma.miniCategoryOrderByWithRelationInput[]
+  cursor?: Prisma.miniCategoryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MiniCategoryScalarFieldEnum | Prisma.MiniCategoryScalarFieldEnum[]
 }
 
 /**
