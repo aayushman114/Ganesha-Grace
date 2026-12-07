@@ -1,5 +1,5 @@
 const prisma = require("./config/prisma");
-
+const bcrypt = require("bcryptjs");
 // ============================================
 // CREATE HERO BANNER TABLE IF NOT EXISTS
 // ============================================
@@ -256,21 +256,38 @@ async function main() {
     const categoryMap = new Map(); // slug -> category id
     const now = new Date();
 
+    // ============================================
+    // CREATE DEFAULT SHOP (required for categories)
+    // ============================================
+    const shop = await prisma.shop.upsert({
+        where: { slug: "ganesh-grace" },
+        update: { name: "Ganesh Grace", updatedAt: now },
+        create: { 
+            name: "Ganesh Grace", 
+            slug: "ganesh-grace", 
+            description: "Main shop for Ganesh Grace products",
+            isActive: true,
+            sortOrder: 1,
+            updatedAt: now 
+        }
+    });
+    console.log("Shop created/found:", shop.name, "(ID:", shop.id, ")");
+
     for (const mainCat of categoryHierarchy) {
         // Create main category
         const parent = await prisma.category.upsert({
             where: { slug: mainCat.slug },
-            update: { name: mainCat.name, updatedAt: now },
-            create: { name: mainCat.name, slug: mainCat.slug, parentId: null, updatedAt: now }
+            update: { name: mainCat.name, updatedAt: now, shopId: shop.id },
+            create: { name: mainCat.name, slug: mainCat.slug, parentId: null, shopId: shop.id, updatedAt: now }
         });
         categoryMap.set(mainCat.slug, parent.id);
 
         // Create subcategories
         for (const child of mainCat.children) {
-            const sub = await prisma.category.upsert({
+                const sub = await prisma.category.upsert({
                 where: { slug: child.slug },
-                update: { name: child.name, updatedAt: now },
-                create: { name: child.name, slug: child.slug, parentId: parent.id, updatedAt: now }
+                update: { name: child.name, updatedAt: now, shopId: shop.id },
+                create: { name: child.name, slug: child.slug, parentId: parent.id, shopId: shop.id, updatedAt: now }
             });
             categoryMap.set(child.slug, sub.id);
         }
@@ -325,7 +342,49 @@ async function main() {
                 updatedAt: now
             }
         });
+        console.log("Demo products seeded successfully with full category hierarchy.");
     }
+    
+// ============================================
+// DEMO USERS
+// ============================================
+const demoUsers = [
+    {
+        name: "Admin User",
+        email: "admin@ganeshgrace.com",
+        password: "admin123",
+        role: "ADMIN"
+    },
+    {
+        name: "Demo Customer",
+        email: "customer@ganeshgrace.com",
+        password: "customer123",
+        role: "CUSTOMER"
+    }
+];
+
+for (const userData of demoUsers) {
+    const existingUser = await prisma.user.findUnique({
+        where: { email: userData.email }
+    });
+    
+    if (!existingUser) {
+        const passwordHash = await bcrypt.hash(userData.password, 12);
+        await prisma.user.create({
+            data: {
+                name: userData.name,
+                email: userData.email,
+                passwordHash,
+                role: userData.role,
+                isActive: true,
+                updatedAt: now
+            }
+        });
+        console.log(`Created ${userData.role}: ${userData.email}`);
+    } else {
+        console.log(`${userData.role} already exists: ${userData.email}`);
+    }
+}
 
     // Ensure hero banner table exists
     await ensureHeroBannerTable();

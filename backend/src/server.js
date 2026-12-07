@@ -3,7 +3,6 @@ const cors = require("cors");
 const bcrypt = require("bcryptjs");
 const cookieParser = require("cookie-parser");
 const { randomBytes, createHash } = require("crypto");
-const { Prisma } = require("./generated/prisma-client-js/client.js");
 require("dotenv").config();
 
 const prisma = require("./config/prisma");
@@ -73,9 +72,13 @@ app.get("/api/health", async (req, res) => {
 
 app.get("/api/products", async (req, res) => {
     try {
-        const { category, brand, categoryTree, priceMin, priceMax, rating, inStock, onSale, featured, limit, search, sort } = req.query;
+        const { category, brand, categoryTree, priceMin, priceMax, rating, inStock, onSale, featured, limit, search, sort, shop, miniCategory } = req.query;
 
         const where = { isActive: true };
+
+        if (shop) {
+            where.category = { shop: { slug: shop } };
+        }
 
         if (brand) {
             where.brandId = Number(brand);
@@ -160,6 +163,10 @@ app.get("/api/products", async (req, res) => {
                 default:
                     orderBy = { id: "asc" };
             }
+        }
+
+        if (miniCategory) {
+            where.miniCategory = { slug: miniCategory };
         }
 
         const take = limit ? Math.min(Number(limit), 100) : undefined;
@@ -393,43 +400,124 @@ app.post("/api/products/:id/reviews", async (req, res) => {
 // PUBLIC - CATEGORIES (with hierarchy)
 // ============================================
 
+// GET /api/categories - Add shop filter
 app.get("/api/categories", async (req, res) => {
-    try {
-        const { parentId } = req.query;
-
-        const where = parentId ? { parentId: Number(parentId) } : { parentId: null };
-
-        const categories = await prisma.category.findMany({
-            where,
-            orderBy: { name: "asc" },
-            include: {
-                _count: { select: { product: true } },
-                other_category: {
-                    include: { _count: { select: { product: true } } }
-                }
-            }
-        });
-
-        res.json({
-            success: true,
-            data: categories.map(c => ({
-                id: c.id,
-                name: c.name,
-                slug: c.slug,
-                parentId: c.parentId,
-                productCount: c._count.product,
-                children: c.other_category?.map(ch => ({
-                    id: ch.id,
-                    name: ch.name,
-                    slug: ch.slug,
-                    productCount: ch._count.product
-                })) || []
-            }))
-        });
-    } catch (error) {
-        console.error("Failed to fetch categories:", error.message);
-        res.status(500).json({ success: false, message: "Unable to retrieve categories" });
+  try {
+    const { shop, parentId } = req.query;
+    
+    const where = { isActive: true };
+    
+    if (shop) {
+      where.shop = { slug: shop };
     }
+    
+    if (parentId) {
+      where.parentId = parseInt(parentId);
+    } else {
+      where.parentId = null; // Default to top-level
+    }
+    
+    const categories = await prisma.category.findMany({
+      where,
+      orderBy: { sortOrder: "asc" },
+      include: {
+        _count: { select: { product: true, miniCategory: true } },
+        miniCategory: { where: { isActive: true }, orderBy: { sortOrder: "asc" } }
+      }
+    });
+    
+    res.json({ success: true, data: categories });
+  } catch (error) {
+    console.error("Get categories error:", error);
+    res.status(500).json({ success: false, message: "Failed to fetch categories" });
+  }
+});
+
+// GET /api/mini-categories - Filter by category
+app.get("/api/mini-categories", async (req, res) => {
+  try {
+    const { category } = req.query;
+    
+    const where = { isActive: true };
+    if (category) {
+      where.category = { slug: category };
+    }
+    
+    const miniCategories = await prisma.miniCategory.findMany({
+      where,
+      orderBy: { sortOrder: "asc" },
+      include: {
+        _count: { select: { product: true } }
+      }
+    });
+    
+    res.json({ success: true, data: miniCategories });
+  } catch (error) {
+    console.error("Get mini-categories error:", error);
+    res.status(500).json({ success: false, message: "Failed to fetch mini-categories" });
+  }
+});
+
+
+// ============================================
+// SHOP ROUTES
+// ============================================
+
+// GET /api/shops - List all shops
+app.get("/api/shops", async (req, res) => {
+  try {
+    const shops = await prisma.shop.findMany({
+      where: { isActive: true },
+      orderBy: { sortOrder: "asc" },
+      include: {
+        _count: { select: { category: true } }
+      }
+    });
+    res.json({ success: true, data: shops });
+  } catch (error) {
+    console.error("Get shops error:", error);
+    res.status(500).json({ success: false, message: "Failed to fetch shops" });
+  }
+});
+
+// GET /api/shops/:slug - Shop with categories tree
+app.get("/api/shops/:slug", async (req, res) => {
+  try {
+    const shop = await prisma.shop.findUnique({
+      where: { slug: req.params.slug },
+      include: {
+        category: {
+          where: { isActive: true, parentId: null }, // Only top-level categories
+          orderBy: { sortOrder: "asc" },
+          include: {
+            other_category: { // Subcategories
+              where: { isActive: true },
+              orderBy: { sortOrder: "asc" },
+              include: {
+                miniCategory: {
+                  where: { isActive: true },
+                  orderBy: { sortOrder: "asc" }
+                }
+              }
+            },
+            miniCategory: {
+              where: { isActive: true },
+              orderBy: { sortOrder: "asc" }
+            }
+          }
+        }
+      }
+    });
+    
+    if (!shop) {
+      return res.status(404).json({ success: false, message: "Shop not found" });
+    }
+    
+    res.json({ success: true, data: shop });
+  } catch (error) {
+    console.error("Get shop error:", error);
+    res.status(500).json({ success: false, message: "Failed to fetch shop" });
+  }
 });
 
 
@@ -567,7 +655,7 @@ app.get("/api/promo-banner", async (req, res) => {
 app.get("/api/admin/products", async (req, res) => {
     try {
         // 1. Authenticate the admin session.
-        const sessionToken = req.cookies?.gg_session;
+        const sessionToken = req.cookies?.gg_admin_session;
 
         if (!sessionToken) {
             return res.status(401).json({
@@ -657,7 +745,7 @@ app.get("/api/admin/products", async (req, res) => {
 app.post("/api/admin/products", async (req, res) => {
     try {
         // 1. Authenticate the admin session.
-        const sessionToken = req.cookies?.gg_session;
+        const sessionToken = req.cookies?.gg_admin_session;
 
         if (!sessionToken) {
             return res.status(401).json({
@@ -876,7 +964,7 @@ app.post("/api/admin/products", async (req, res) => {
 app.put("/api/admin/products/:id", async (req, res) => {
     try {
         // 1. Authenticate admin session.
-        const sessionToken = req.cookies?.gg_session;
+        const sessionToken = req.cookies?.gg_admin_session;
 
         if (!sessionToken) {
             return res.status(401).json({
@@ -1114,7 +1202,7 @@ app.put("/api/admin/products/:id", async (req, res) => {
 app.patch("/api/admin/products/:id/status", async (req, res) => {
     try {
         // 1. Authenticate admin session.
-        const sessionToken = req.cookies?.gg_session;
+        const sessionToken = req.cookies?.gg_admin_session;
 
         if (!sessionToken) {
             return res.status(401).json({
@@ -1218,7 +1306,7 @@ app.patch("/api/admin/products/:id/status", async (req, res) => {
 app.patch("/api/admin/products/:id/stock", async (req, res) => {
     try {
         // Verify admin session
-        const sessionToken = req.cookies?.gg_session;
+        const sessionToken = req.cookies?.gg_admin_session;
 
         if (!sessionToken) {
             return res.status(401).json({
@@ -1320,7 +1408,7 @@ app.patch("/api/admin/products/:id/stock", async (req, res) => {
 app.get("/api/admin/customers", async (req, res) => {
     try {
         // 1. Authenticate admin session.
-        const sessionToken = req.cookies?.gg_session;
+        const sessionToken = req.cookies?.gg_admin_session;
 
         if (!sessionToken) {
             return res.status(401).json({
@@ -1395,7 +1483,7 @@ app.get("/api/admin/customers", async (req, res) => {
 app.patch("/api/admin/customers/:id/status", async (req, res) => {
     try {
         // 1. Authenticate admin session.
-        const sessionToken = req.cookies?.gg_session;
+        const sessionToken = req.cookies?.gg_admin_session;
 
         if (!sessionToken) {
             return res.status(401).json({
@@ -1515,7 +1603,7 @@ app.patch("/api/admin/customers/:id/status", async (req, res) => {
 app.get("/api/admin/customers/:id/orders", async (req, res) => {
     try {
         // 1. Authenticate admin session.
-        const sessionToken = req.cookies?.gg_session;
+        const sessionToken = req.cookies?.gg_admin_session;
 
         if (!sessionToken) {
             return res.status(401).json({
@@ -1689,7 +1777,7 @@ function buildDateFilter(period) {
 app.get("/api/admin/analytics/summary", async (req, res) => {
     try {
         // Authenticate admin
-        const sessionToken = req.cookies?.gg_session;
+        const sessionToken = req.cookies?.gg_admin_session;
         if (!sessionToken) {
             return res.status(401).json({ success: false, message: "Please log in." });
         }
@@ -1768,7 +1856,7 @@ app.get("/api/admin/analytics/summary", async (req, res) => {
 app.get("/api/admin/analytics/revenue", async (req, res) => {
     try {
         // Authenticate admin (same pattern)
-        const sessionToken = req.cookies?.gg_session;
+        const sessionToken = req.cookies?.gg_admin_session;
         if (!sessionToken) {
             return res.status(401).json({ success: false, message: "Please log in." });
         }
@@ -1847,7 +1935,7 @@ app.get("/api/admin/analytics/revenue", async (req, res) => {
 app.get("/api/admin/analytics/top-products", async (req, res) => {
     try {
         // Authenticate admin
-        const sessionToken = req.cookies?.gg_session;
+        const sessionToken = req.cookies?.gg_admin_session;
         if (!sessionToken) {
             return res.status(401).json({ success: false, message: "Please log in." });
         }
@@ -1927,7 +2015,7 @@ app.get("/api/admin/analytics/top-products", async (req, res) => {
 app.get("/api/admin/analytics/conversion", async (req, res) => {
     try {
         // Authenticate admin
-        const sessionToken = req.cookies?.gg_session;
+        const sessionToken = req.cookies?.gg_admin_session;
         if (!sessionToken) {
             return res.status(401).json({ success: false, message: "Please log in." });
         }
@@ -1996,7 +2084,7 @@ app.get("/api/admin/analytics/conversion", async (req, res) => {
 // GET /api/admin/categories
 app.get("/api/admin/categories", async (req, res) => {
     try {
-        const sessionToken = req.cookies?.gg_session;
+        const sessionToken = req.cookies?.gg_admin_session;
         if (!sessionToken) {
             return res.status(401).json({ success: false, message: "Please log in." });
         }
@@ -2039,7 +2127,7 @@ app.get("/api/admin/categories", async (req, res) => {
 // POST /api/admin/categories
 app.post("/api/admin/categories", async (req, res) => {
     try {
-        const sessionToken = req.cookies?.gg_session;
+        const sessionToken = req.cookies?.gg_admin_session;
         if (!sessionToken) {
             return res.status(401).json({ success: false, message: "Please log in." });
         }
@@ -2094,7 +2182,7 @@ app.post("/api/admin/categories", async (req, res) => {
 // PUT /api/admin/categories/:id
 app.put("/api/admin/categories/:id", async (req, res) => {
     try {
-        const sessionToken = req.cookies?.gg_session;
+        const sessionToken = req.cookies?.gg_admin_session;
         if (!sessionToken) {
             return res.status(401).json({ success: false, message: "Please log in." });
         }
@@ -2164,7 +2252,7 @@ app.put("/api/admin/categories/:id", async (req, res) => {
 // DELETE /api/admin/categories/:id
 app.delete("/api/admin/categories/:id", async (req, res) => {
     try {
-        const sessionToken = req.cookies?.gg_session;
+        const sessionToken = req.cookies?.gg_admin_session;
         if (!sessionToken) {
             return res.status(401).json({ success: false, message: "Please log in." });
         }
@@ -2210,7 +2298,7 @@ app.delete("/api/admin/categories/:id", async (req, res) => {
 // GET /api/admin/brands
 app.get("/api/admin/brands", async (req, res) => {
     try {
-        const sessionToken = req.cookies?.gg_session;
+        const sessionToken = req.cookies?.gg_admin_session;
         if (!sessionToken) {
             return res.status(401).json({ success: false, message: "Please log in." });
         }
@@ -2252,7 +2340,7 @@ app.get("/api/admin/brands", async (req, res) => {
 // POST /api/admin/brands
 app.post("/api/admin/brands", async (req, res) => {
     try {
-        const sessionToken = req.cookies?.gg_session;
+        const sessionToken = req.cookies?.gg_admin_session;
         if (!sessionToken) {
             return res.status(401).json({ success: false, message: "Please log in." });
         }
@@ -2299,7 +2387,7 @@ app.post("/api/admin/brands", async (req, res) => {
 // PUT /api/admin/brands/:id
 app.put("/api/admin/brands/:id", async (req, res) => {
     try {
-        const sessionToken = req.cookies?.gg_session;
+        const sessionToken = req.cookies?.gg_admin_session;
         if (!sessionToken) {
             return res.status(401).json({ success: false, message: "Please log in." });
         }
@@ -2361,7 +2449,7 @@ app.put("/api/admin/brands/:id", async (req, res) => {
 // DELETE /api/admin/brands/:id
 app.delete("/api/admin/brands/:id", async (req, res) => {
     try {
-        const sessionToken = req.cookies?.gg_session;
+        const sessionToken = req.cookies?.gg_admin_session;
         if (!sessionToken) {
             return res.status(401).json({ success: false, message: "Please log in." });
         }
@@ -2590,8 +2678,7 @@ app.get("/api/orders", async (req, res) => {
 app.get("/api/admin/orders", async (req, res) => {
     try {
         // 1. Authenticate using the existing session cookie.
-        const sessionToken = req.cookies?.gg_session;
-
+        const sessionToken = req.cookies?.gg_admin_session;
         if (!sessionToken) {
             return res.status(401).json({
                 success: false,
@@ -2928,7 +3015,8 @@ app.post("/api/orders/:orderNumber/cancel", async (req, res) => {
 // GET /api/auth/me
 app.get("/api/auth/me", async (req, res) => {
     try {
-        const sessionToken = req.cookies?.gg_session;
+                // Check both admin and customer cookies
+        const sessionToken = req.cookies?.gg_admin_session || req.cookies?.gg_session;
 
         if (!sessionToken) {
             return res.status(401).json({
@@ -2980,17 +3068,30 @@ app.get("/api/auth/me", async (req, res) => {
 // POST /api/auth/logout
 app.post("/api/auth/logout", async (req, res) => {
     try {
-        const sessionToken = req.cookies?.gg_session;
+                // Clear both possible session cookies
+        const adminToken = req.cookies?.gg_admin_session;
+        const customerToken = req.cookies?.gg_session;
 
-        if (sessionToken) {
+        if (adminToken) {
             const tokenHash = createHash("sha256")
-                .update(sessionToken)
+                .update(adminToken)
                 .digest("hex");
-
-            await prisma.session.deleteMany({
-                where: { tokenHash }
-            });
+            await prisma.session.deleteMany({ where: { tokenHash } });
         }
+
+        if (customerToken) {
+            const tokenHash = createHash("sha256")
+                .update(customerToken)
+                .digest("hex");
+            await prisma.session.deleteMany({ where: { tokenHash } });
+        }
+
+        res.clearCookie("gg_admin_session", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            path: "/"
+        });
 
         res.clearCookie("gg_session", {
             httpOnly: true,
@@ -3021,7 +3122,7 @@ app.post("/api/auth/logout", async (req, res) => {
 app.patch("/api/admin/orders/:orderNumber/status", async (req, res) => {
     try {
         // 1. Authenticate administrator.
-        const sessionToken = req.cookies?.gg_session;
+        const sessionToken = req.cookies?.gg_admin_session;
 
         if (!sessionToken) {
             return res.status(401).json({
@@ -3353,15 +3454,18 @@ app.post("/api/auth/login", async (req, res) => {
             });
         }
 
-        // Clear any existing session cookie first (prevents admin/customer conflict)
-        res.clearCookie("gg_session", {
+        // Use role-specific cookie name to allow simultaneous admin + customer sessions
+        const cookieName = user.role === "ADMIN" ? "gg_admin_session" : "gg_session";
+        
+        // Clear only the cookie for this role (not the other)
+        res.clearCookie(cookieName, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
             path: "/"
         });
 
-        // Delete any existing sessions for this user (single session per user)
+        // Delete only sessions for THIS user with THIS role (preserves other role's sessions)
         await prisma.session.deleteMany({
             where: { userId: user.id }
         });
@@ -3389,7 +3493,7 @@ app.post("/api/auth/login", async (req, res) => {
 
         const isProduction = process.env.NODE_ENV === "production";
 
-        res.cookie("gg_session", sessionToken, {
+            res.cookie(cookieName, sessionToken, {
             httpOnly: true,
             secure: isProduction,
             sameSite: "lax",

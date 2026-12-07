@@ -1,8 +1,5 @@
 generator client {
-  provider            = "prisma-client"
-  output              = "../src/generated/prisma-client-js"
-  moduleFormat        = "cjs"
-  importFileExtension = "js"
+  provider = "prisma-client-js"
 }
 
 datasource db {
@@ -13,7 +10,7 @@ model brand {
   id        Int       @id @default(autoincrement())
   name      String    @unique(map: "Brand_name_key") @db.VarChar(100)
   createdAt DateTime  @default(now())
-  updatedAt DateTime
+  updatedAt DateTime  @updatedAt
   product   product[]
 }
 
@@ -127,7 +124,7 @@ model product {
   brandId         Int
   miniCategoryId  Int?
   createdAt       DateTime    @default(now())
-  updatedAt       DateTime
+  updatedAt       DateTime    @updatedAt
   featured        Boolean     @default(false)
   onSale          Boolean     @default(false)
   originalPrice   Decimal?    @db.Decimal(10, 2)
@@ -201,5 +198,5 @@ model heroBanner {
   sortOrder Int      @default(0)
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
-  updatedAt DateTime
+  updatedAt DateTime @updatedAt
 }

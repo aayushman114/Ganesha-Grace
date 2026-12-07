@@ -21,10 +21,35 @@
       "Bash(curl -s http://127.0.0.1:5501/my-orders.html)",
       "Bash(curl -s http://127.0.0.1:5501/admin-login.html)",
       "Bash(curl -s http://127.0.0.1:5501/admin.html)",
-      "Bash(curl -s \"http://127.0.0.1:3002/api/products/1\")"
+      "Bash(curl -s \"http://127.0.0.1:3002/api/products/1\")",
+      "Bash(node -e 'require\\('\\\\''dotenv'\\\\''\\).config\\(\\); const {PrismaClient} = require\\('\\\\''@prisma/client'\\\\''\\); const prisma = new PrismaClient\\(\\); prisma.$connect\\(\\).then\\(\\(\\) => console.log\\('\\\\''Connected'\\\\''\\)\\).catch\\(e => console.error\\(e\\)\\)')",
+      "Bash(node -e \"require\\('dotenv'\\).config\\(\\); console.log\\(process.env.DATABASE_URL\\)\")",
+      "Bash(node -r dotenv/config ./node_modules/.bin/prisma migrate dev --name add-shop-minicategory)",
+      "Bash(node ./node_modules/prisma/build/index.js --version)",
+      "Bash(node ./node_modules/prisma/build/index.js migrate dev --name add-shop-minicategory)",
+      "Bash(node ./node_modules/prisma/build/index.js migrate reset --force)",
+      "Bash(PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION=\"yes, reset the development database\" node ./node_modules/prisma/build/index.js migrate reset --force)",
+      "Bash(npm start *)",
+      "Bash(npm install *)",
+      "Bash(lsof -ti:3002)",
+      "Bash(xargs kill -9)",
+      "Bash(taskkill /PID 36416 /F)",
+      "Bash(taskkill //PID 36416 //F)",
+      "Bash(taskkill //F //PID 37368)",
+      "Bash(node prisma/seed.js)",
+      "Bash(curl -s http://localhost:3002/api/shops)",
+      "Bash(curl -s http://localhost:3002/api/categories)",
+      "Bash(curl -s http://localhost:3002/api/shops/face-care)",
+      "Bash(curl -s \"http://localhost:3002/api/mini-categories?category=cleansers\")",
+      "Bash(curl -s \"http://localhost:3002/api/products?miniCategory=face-wash\")",
+      "Bash(taskkill //F //PID 36760)",
+      "Bash(mkdir -p \"C:\\\\Users\\\\pujan\\\\OneDrive\\\\Documents\\\\Project\\\\Ganesh Grace\\\\frontend\\\\images\\\\shops\" \"C:\\\\Users\\\\pujan\\\\OneDrive\\\\Documents\\\\Project\\\\Ganesh Grace\\\\frontend\\\\images\\\\categories\" \"C:\\\\Users\\\\pujan\\\\OneDrive\\\\Documents\\\\Project\\\\Ganesh Grace\\\\frontend\\\\images\\\\mini-categories\" \"C:\\\\Users\\\\pujan\\\\OneDrive\\\\Documents\\\\Project\\\\Ganesh Grace\\\\frontend\\\\images\\\\products\" \"C:\\\\Users\\\\pujan\\\\OneDrive\\\\Documents\\\\Project\\\\Ganesh Grace\\\\frontend\\\\images\\\\banners\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5501/images/shops/face-care.jpg)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5501/images/banners/hero-1.jpg)"
     ],
     "additionalDirectories": [
-      "c:\\Users\\pujan\\.claude\\projects\\c--Users-pujan-OneDrive-Documents-Project-Ganesh-Grace\\memory"
+      "c:\\Users\\pujan\\.claude\\projects\\c--Users-pujan-OneDrive-Documents-Project-Ganesh-Grace\\memory",
+      "C:\\Users\\pujan\\OneDrive\\Documents\\Project\\Ganesh Grace\\frontend\\images"
     ]
   }
 }
