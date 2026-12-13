@@ -45,7 +45,8 @@
       "Bash(taskkill //F //PID 36760)",
       "Bash(mkdir -p \"C:\\\\Users\\\\pujan\\\\OneDrive\\\\Documents\\\\Project\\\\Ganesh Grace\\\\frontend\\\\images\\\\shops\" \"C:\\\\Users\\\\pujan\\\\OneDrive\\\\Documents\\\\Project\\\\Ganesh Grace\\\\frontend\\\\images\\\\categories\" \"C:\\\\Users\\\\pujan\\\\OneDrive\\\\Documents\\\\Project\\\\Ganesh Grace\\\\frontend\\\\images\\\\mini-categories\" \"C:\\\\Users\\\\pujan\\\\OneDrive\\\\Documents\\\\Project\\\\Ganesh Grace\\\\frontend\\\\images\\\\products\" \"C:\\\\Users\\\\pujan\\\\OneDrive\\\\Documents\\\\Project\\\\Ganesh Grace\\\\frontend\\\\images\\\\banners\")",
       "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5501/images/shops/face-care.jpg)",
-      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5501/images/banners/hero-1.jpg)"
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5501/images/banners/hero-1.jpg)",
+      "Bash(powershell -c \"Stop-Process -Id \\(Get-NetTCPConnection -LocalPort 3002 -ErrorAction SilentlyContinue\\).OwningProcess -Force\")"
     ],
     "additionalDirectories": [
       "c:\\Users\\pujan\\.claude\\projects\\c--Users-pujan-OneDrive-Documents-Project-Ganesh-Grace\\memory",

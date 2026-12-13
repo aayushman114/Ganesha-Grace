@@ -2,6 +2,189 @@
 // Use centralized config (loaded via config.js script)
 const API_BASE_URL = window.APP_CONFIG?.API_BASE_URL || "http://127.0.0.1:3002/api";
 
+/**
+ * Custom Dialog System - Replaces alert(), confirm(), and inline messages
+ */
+const Dialog = {
+    container: null,
+    init() {
+        this.container = document.getElementById('dialog-container');
+        if (!this.container) {
+            this.container = document.createElement('div');
+            this.container.id = 'dialog-container';
+            this.container.className = 'dialog-container';
+            this.container.hidden = true;
+            document.body.appendChild(this.container);
+        }
+    },
+
+    /**
+     * Show a dialog box
+     * @param {Object} options - Dialog options
+     * @param {string} options.title - Dialog title
+     * @param {string} options.message - Dialog message
+     * @param {string} options.type - 'info' | 'success' | 'error' | 'warning' | 'confirm'
+     * @param {boolean} options.isToast - Show as toast (auto-dismiss)
+     * @param {number} options.duration - Auto-dismiss duration in ms (for toasts)
+     * @param {Array} options.buttons - Custom buttons [{text, class, onClick, value}]
+     * @returns {Promise<any>} - Resolves with button value or true/false for confirm
+     */
+    show(options) {
+        return new Promise((resolve) => {
+            this.init();
+
+            const {
+                title = 'Notification',
+                message = '',
+                type = 'info',
+                isToast = false,
+                duration = 3000,
+                buttons = null
+            } = options;
+
+            // Default buttons based on type
+            let defaultButtons = [];
+            if (buttons) {
+                defaultButtons = buttons;
+            } else if (type === 'confirm') {
+                defaultButtons = [
+                    { text: 'Cancel', class: 'dialog-btn-secondary', value: false },
+                    { text: 'Confirm', class: 'dialog-btn-danger', value: true }
+                ];
+            } else {
+                defaultButtons = [
+                    { text: 'OK', class: 'dialog-btn-primary', value: true }
+                ];
+            }
+
+            const dialogEl = document.createElement('div');
+            dialogEl.className = `dialog-box${isToast ? ' toast' : ''}`;
+            dialogEl.innerHTML = `
+                <div class="dialog-header">
+                    <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+                        <div class="dialog-icon ${type}">${this.getIcon(type)}</div>
+                        <h3 class="dialog-title">${this.escapeHtml(title)}</h3>
+                    </div>
+                    <button type="button" class="dialog-close-btn" aria-label="Close">&times;</button>
+                </div>
+                <p class="dialog-message${isToast ? ' toast' : ''}">${this.escapeHtml(message)}</p>
+                <div class="dialog-actions${isToast ? ' toast' : ''}"></div>
+            `;
+
+            const actionsEl = dialogEl.querySelector('.dialog-actions');
+            defaultButtons.forEach(btn => {
+                const btnEl = document.createElement('button');
+                btnEl.type = 'button';
+                btnEl.className = `dialog-btn ${btn.class}`;
+                btnEl.textContent = btn.text;
+                btnEl.addEventListener('click', () => {
+                    this.hide(dialogEl);
+                    resolve(btn.value);
+                });
+                actionsEl.appendChild(btnEl);
+            });
+
+            // Close button handler
+            dialogEl.querySelector('.dialog-close-btn').addEventListener('click', () => {
+                this.hide(dialogEl);
+                resolve(type === 'confirm' ? false : undefined);
+            });
+
+            // Overlay click to close (for non-toast dialogs)
+            if (!isToast) {
+                this.container.querySelector('.dialog-overlay')?.addEventListener('click', () => {
+                    this.hide(dialogEl);
+                    resolve(type === 'confirm' ? false : undefined);
+                });
+            }
+
+            // Escape key to close
+            const escHandler = (e) => {
+                if (e.key === 'Escape') {
+                    this.hide(dialogEl);
+                    resolve(type === 'confirm' ? false : undefined);
+                    document.removeEventListener('keydown', escHandler);
+                }
+            };
+            document.addEventListener('keydown', escHandler);
+
+            this.container.innerHTML = '';
+            this.container.appendChild(dialogEl);
+            this.container.hidden = false;
+
+            // Auto-dismiss for toasts
+            if (isToast) {
+                setTimeout(() => {
+                    if (!dialogEl.hidden && this.container.contains(dialogEl)) {
+                        this.hide(dialogEl);
+                        resolve(undefined);
+                    }
+                }, duration);
+            }
+        });
+    },
+
+    hide(dialogEl) {
+        dialogEl.style.animation = 'dialogSlideIn 0.15s ease-in reverse';
+        setTimeout(() => {
+            if (this.container && this.container.contains(dialogEl)) {
+                this.container.removeChild(dialogEl);
+                if (this.container.children.length === 0) {
+                    this.container.hidden = true;
+                }
+            }
+        }, 150);
+    },
+
+    getIcon(type) {
+        const icons = {
+            success: '✓',
+            error: '✕',
+            warning: '⚠',
+            info: 'ℹ',
+            confirm: '?'
+        };
+        return icons[type] || icons.info;
+    },
+
+    escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    },
+
+    // Convenience methods
+    alert(message, title = 'Notification') {
+        return this.show({ message, title, type: 'info' });
+    },
+
+    success(message, title = 'Success') {
+        return this.show({ message, title, type: 'success' });
+    },
+
+    error(message, title = 'Error') {
+        return this.show({ message, title, type: 'error' });
+    },
+
+    warning(message, title = 'Warning') {
+        return this.show({ message, title, type: 'warning' });
+    },
+
+    confirm(message, title = 'Confirm') {
+        return this.show({ message, title, type: 'confirm' });
+    },
+
+    toast(message, type = 'info', duration = 3000) {
+        return this.show({ message, type, isToast: true, duration });
+    }
+};
+
+// Initialize dialog system
+Dialog.init();
+
+// Expose globally for inline onclick handlers
+window.Dialog = Dialog;
+
 document.addEventListener("DOMContentLoaded", async () => {
     // Verify admin role before loading dashboard
     try {
@@ -36,61 +219,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     const previousButton = document.getElementById("previous-page");
     const nextButton = document.getElementById("next-page");
     const paginationInfo = document.getElementById("pagination-info");
-
-    // ============================================
-    // SECTION NAVIGATION (Tab switching)
-    // ============================================
-
-    const sections = {
-        dashboard: document.getElementById("dashboard"),
-        orders: document.getElementById("orders"),
-        products: document.getElementById("products"),
-        customers: document.getElementById("customers"),
-        "categories-brands": document.getElementById("categories-brands")
-    };
-
-    const navLinks = document.querySelectorAll(".admin-nav a[href^='#']");
-
-    function showSection(sectionId) {
-        // Hide all sections
-        Object.values(sections).forEach(section => {
-            if (section) section.hidden = true;
-        });
-
-        // Show selected section
-        const target = sections[sectionId];
-        if (target) target.hidden = false;
-
-        // Update active nav link
-        navLinks.forEach(link => {
-            link.classList.toggle("active", link.getAttribute("href") === `#${sectionId}`);
-        });
-
-        // Update URL hash without scrolling
-        history.replaceState(null, "", `#${sectionId}`);
-
-        // Load section-specific data
-        if (sectionId === "categories-brands") {
-            loadCategories();
-            loadBrands();
-        }
-
-    }
-
-    // Click handlers for nav links
-    navLinks.forEach(link => {
-        link.addEventListener("click", event => {
-            event.preventDefault();
-            const sectionId = link.getAttribute("href").slice(1);
-            showSection(sectionId);
-        });
-    });
-
-    // Handle initial hash on page load
-    const initialHash = window.location.hash.slice(1) || "dashboard";
-    if (sections[initialHash]) {
-        showSection(initialHash);
-    }
 
     // Product management elements
     const productsTableBody = document.getElementById("products-table-body");
@@ -198,13 +326,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     let totalPages = 1;
 
     function showMessage(message) {
-        messageBox.textContent = message;
-        messageBox.hidden = false;
+        Dialog.toast(message, 'info');
     }
 
     function hideMessage() {
-        messageBox.textContent = "";
-        messageBox.hidden = true;
+        // No-op - toasts auto-dismiss
     }
 
     async function checkAdminAccess() {
@@ -221,7 +347,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             const result = await response.json();
 
             if (!result.success || result.data.role !== "ADMIN") {
-                alert("Administrator access required.");
+                await Dialog.alert("Administrator access required.", "Access Denied");
                 window.location.href = "./index.html";
                 return false;
             }
@@ -388,9 +514,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                 if (
                     newStatus === "CANCELLED" &&
-                    !window.confirm(
-                        "Are you sure you want to cancel this order? Product stock will be restored."
-                    )
+                    !(await Dialog.confirm(
+                        "Are you sure you want to cancel this order? Product stock will be restored.",
+                        "Cancel Order"
+                    ))
                 ) {
                     return;
                 }
@@ -874,13 +1001,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
     function showProductMessage(message) {
-        productMessage.textContent = message;
-        productMessage.hidden = false;
+        Dialog.toast(message, 'info');
     }
 
     function hideProductMessage() {
-        productMessage.textContent = "";
-        productMessage.hidden = true;
+        // No-op - toasts auto-dismiss
     }
 
     
@@ -889,8 +1014,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const action = newStatus ? "activate" : "deactivate";
 
-        const confirmed = window.confirm(
-            `Are you sure you want to ${action} "${product.name}"?`
+        const confirmed = await Dialog.confirm(
+            `Are you sure you want to ${action} "${product.name}"?`,
+            `${action.charAt(0).toUpperCase() + action.slice(1)} Product`
         );
 
         if (!confirmed) return;
@@ -1207,6 +1333,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             ));
 
             const actionCell = document.createElement("td");
+            actionCell.style.display = "flex";
+            actionCell.style.gap = "6px";
+            actionCell.style.flexWrap = "wrap";
 
             const editButton = createElement(
                 "button",
@@ -1227,7 +1356,13 @@ document.addEventListener("DOMContentLoaded", async () => {
             );
 
             statusButton.type = "button";
-            statusButton.style.marginLeft = "6px";
+
+            // Style deactivate button to match delete buttons on other pages
+            if (product.isActive) {
+                statusButton.style.background = "#fff";
+                statusButton.style.color = "#dc2626";
+                statusButton.style.borderColor = "#dc2626";
+            }
 
             statusButton.addEventListener("click", () => {
                 toggleProductStatus(product, statusButton);
@@ -1430,13 +1565,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     function showCustomerMessage(message) {
-        customerMessage.textContent = message;
-        customerMessage.hidden = false;
+        Dialog.toast(message, 'info');
     }
 
     function hideCustomerMessage() {
-        customerMessage.textContent = "";
-        customerMessage.hidden = true;
+        // No-op - toasts auto-dismiss
     }
 
     async function toggleCustomerStatus(customer, button) {
@@ -1444,8 +1577,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const action = newStatus ? "activate" : "deactivate";
 
-        const confirmed = window.confirm(
-            `Are you sure you want to ${action} "${customer.name}"?`
+        const confirmed = await Dialog.confirm(
+            `Are you sure you want to ${action} "${customer.name}"?`,
+            `${action.charAt(0).toUpperCase() + action.slice(1)} Customer`
         );
 
         if (!confirmed) return;
@@ -1812,7 +1946,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Delete category
     async function deleteCategory(category) {
-        if (!confirm(`Delete category "${category.name}"? This cannot be undone.`)) return;
+        if (!(await Dialog.confirm(
+            `Delete category "${category.name}"? This cannot be undone.`,
+            "Delete Category"
+        ))) return;
 
         try {
             const response = await fetch(`${API_BASE_URL}/admin/categories/${category.id}`, {
@@ -1837,7 +1974,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Delete brand
     async function deleteBrand(brand) {
-        if (!confirm(`Delete brand "${brand.name}"? This cannot be undone.`)) return;
+        if (!(await Dialog.confirm(
+            `Delete brand "${brand.name}"? This cannot be undone.`,
+            "Delete Brand"
+        ))) return;
 
         try {
             const response = await fetch(`${API_BASE_URL}/admin/brands/${brand.id}`, {
@@ -1870,20 +2010,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Message helpers
     function showCategoryMessage(message) {
-        categoryMessage.textContent = message;
-        categoryMessage.hidden = false;
+        Dialog.toast(message, 'info');
     }
     function hideCategoryMessage() {
-        categoryMessage.textContent = "";
-        categoryMessage.hidden = true;
+        // No-op - toasts auto-dismiss
     }
     function showBrandMessage(message) {
-        brandMessage.textContent = message;
-        brandMessage.hidden = false;
+        Dialog.toast(message, 'info');
     }
     function hideBrandMessage() {
-        brandMessage.textContent = "";
-        brandMessage.hidden = true;
+        // No-op - toasts auto-dismiss
     }
 
 
@@ -2100,7 +2236,615 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Refresh customers
     refreshCustomersButton.addEventListener("click", loadCustomers);
 
+    // ============================================
+    // SHOPS MANAGEMENT
+    // ============================================
 
+    const shopsTableBody = document.getElementById("shops-table-body");
+    const shopMessage = document.getElementById("shop-message");
+    const shopSearchInput = document.getElementById("shop-search");
+    const refreshShopsButton = document.getElementById("refresh-shops");
+    const addShopButton = document.getElementById("add-shop-button");
+
+    // Shop modal
+    const shopModal = document.getElementById("shop-modal");
+    const shopForm = document.getElementById("shop-form");
+    const shopIdInput = document.getElementById("shop-id");
+    const shopNameInput = document.getElementById("shop-name");
+    const shopSlugInput = document.getElementById("shop-slug");
+    const shopDescriptionInput = document.getElementById("shop-description");
+    const shopImageUrlInput = document.getElementById("shop-image-url");
+    const shopIsActiveInput = document.getElementById("shop-is-active");
+    const shopSortOrderInput = document.getElementById("shop-sort-order");
+    const saveShopButton = document.getElementById("save-shop-button");
+    const cancelShopButton = document.getElementById("cancel-shop-button");
+    const closeShopButton = document.getElementById("close-shop-modal");
+    const closeShopOverlay = document.getElementById("close-shop-overlay");
+    const shopModalTitle = document.getElementById("shop-modal-title");
+    const shopFormFeedback = document.getElementById("shop-form-feedback");
+
+    let editingShopId = null;
+    let allShops = [];
+
+    // Load shops
+    async function loadShops() {
+        hideShopMessage();
+        shopsTableBody.replaceChildren(createLoadingRow(7, "Loading shops..."));
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/admin/shops`, { credentials: "include" });
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Unable to load shops.");
+            }
+
+            allShops = result.data || [];
+            renderShops();
+
+        } catch (error) {
+            console.error("Shops load error:", error);
+            shopsTableBody.replaceChildren(createErrorRow(7, error.message));
+        }
+    }
+
+    // Render shops
+    function renderShops() {
+        shopsTableBody.replaceChildren();
+
+        const search = shopSearchInput.value.trim().toLowerCase();
+        const filtered = allShops.filter(s =>
+            s.name.toLowerCase().includes(search) || s.slug.toLowerCase().includes(search)
+        );
+
+        if (!filtered.length) {
+            shopsTableBody.appendChild(createErrorRow(7, "No shops found."));
+            return;
+        }
+
+        filtered.forEach(shop => {
+            const row = document.createElement("tr");
+            row.appendChild(createElement("td", String(shop.id)));
+            row.appendChild(createElement("td", shop.name));
+            row.appendChild(createElement("td", shop.slug));
+            row.appendChild(createElement("td", String(shop.categoryCount || 0)));
+            row.appendChild(createElement(
+                "td",
+                shop.isActive ? "Active" : "Inactive",
+                shop.isActive ? "stock-available" : "stock-out"
+            ));
+            row.appendChild(createElement("td", formatDate(shop.createdAt)));
+
+            const actionCell = document.createElement("td");
+            actionCell.style.display = "flex";
+            actionCell.style.gap = "6px";
+
+            const editButton = createElement("button", "Edit", "admin-view-button");
+            editButton.type = "button";
+            editButton.addEventListener("click", () => openShopModal(shop));
+
+            const deleteButton = createElement("button", "Delete", "admin-view-button");
+            deleteButton.type = "button";
+            deleteButton.style.background = "#fff";
+            deleteButton.style.color = "#dc2626";
+            deleteButton.style.borderColor = "#dc2626";
+            deleteButton.addEventListener("click", () => deleteShop(shop));
+
+            actionCell.append(editButton, deleteButton);
+            row.appendChild(actionCell);
+            shopsTableBody.appendChild(row);
+        });
+    }
+
+    // Shop modal
+    function openShopModal(shop = null) {
+        shopForm.reset();
+        shopFormFeedback.textContent = "";
+        shopFormFeedback.className = "product-form-feedback";
+        editingShopId = shop?.id || null;
+
+        if (shop) {
+            shopModalTitle.textContent = "Edit Shop";
+            saveShopButton.textContent = "Update Shop";
+            shopIdInput.value = shop.id;
+            shopNameInput.value = shop.name;
+            shopSlugInput.value = shop.slug;
+            shopDescriptionInput.value = shop.description || "";
+            shopImageUrlInput.value = shop.imageUrl || "";
+            shopIsActiveInput.checked = shop.isActive;
+            shopSortOrderInput.value = shop.sortOrder || 0;
+        } else {
+            shopModalTitle.textContent = "Add Shop";
+            saveShopButton.textContent = "Save Shop";
+            shopIdInput.value = "";
+            shopIsActiveInput.checked = true;
+            shopSortOrderInput.value = 0;
+        }
+
+        shopModal.hidden = false;
+        shopNameInput.focus();
+    }
+
+    function closeShopModal() {
+        shopModal.hidden = true;
+        editingShopId = null;
+    }
+
+    closeShopButton.addEventListener("click", closeShopModal);
+    closeShopOverlay.addEventListener("click", closeShopModal);
+    cancelShopButton.addEventListener("click", closeShopModal);
+
+    shopForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        shopFormFeedback.textContent = "";
+        shopFormFeedback.className = "product-form-feedback";
+
+        const name = shopNameInput.value.trim();
+        const slug = shopSlugInput.value.trim();
+        const description = shopDescriptionInput.value.trim() || null;
+        const imageUrl = shopImageUrlInput.value.trim() || null;
+        const isActive = shopIsActiveInput.checked;
+        const sortOrder = Number(shopSortOrderInput.value) || 0;
+
+        if (!name) {
+            shopFormFeedback.textContent = "Shop name is required.";
+            shopFormFeedback.classList.add("error");
+            return;
+        }
+
+        const isEditing = editingShopId !== null;
+        const url = isEditing
+            ? `${API_BASE_URL}/admin/shops/${editingShopId}`
+            : `${API_BASE_URL}/admin/shops`;
+        const method = isEditing ? "PUT" : "POST";
+
+        saveShopButton.disabled = true;
+        saveShopButton.textContent = isEditing ? "Updating..." : "Saving...";
+
+        try {
+            const response = await fetch(url, {
+                method,
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name, slug, description, imageUrl, isActive, sortOrder })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Unable to save shop.");
+            }
+
+            closeShopModal();
+            await loadShops();
+            showShopMessage(isEditing ? "Shop updated." : "Shop created.");
+
+        } catch (error) {
+            console.error("Shop save error:", error);
+            shopFormFeedback.textContent = error.message;
+            shopFormFeedback.classList.add("error");
+        } finally {
+            saveShopButton.disabled = false;
+            saveShopButton.textContent = isEditing ? "Update Shop" : "Save Shop";
+        }
+    });
+
+    // Delete shop
+    async function deleteShop(shop) {
+        if (!(await Dialog.confirm(
+            `Delete shop "${shop.name}"? This cannot be undone.`,
+            "Delete Shop"
+        ))) return;
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/admin/shops/${shop.id}`, {
+                method: "DELETE",
+                credentials: "include"
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Unable to delete shop.");
+            }
+
+            await loadShops();
+            showShopMessage("Shop deleted.");
+
+        } catch (error) {
+            console.error("Shop delete error:", error);
+            showShopMessage(error.message);
+        }
+    }
+
+    // Search handler
+    shopSearchInput.addEventListener("input", renderShops);
+
+    // Refresh button
+    addShopButton.addEventListener("click", () => openShopModal());
+    refreshShopsButton.addEventListener("click", loadShops);
+
+    // Message helpers
+    function showShopMessage(message) {
+        Dialog.toast(message, 'info');
+    }
+    function hideShopMessage() {
+        // No-op - toasts auto-dismiss
+    }
+
+    // ============================================
+    // MINI-CATEGORIES MANAGEMENT
+    // ============================================
+
+    const miniCategoriesTableBody = document.getElementById("mini-categories-table-body");
+    const miniCategoryMessage = document.getElementById("mini-category-message");
+    const miniCategorySearchInput = document.getElementById("mini-category-search");
+    const miniCategoryShopFilter = document.getElementById("mini-category-shop-filter");
+    const miniCategoryCategoryFilter = document.getElementById("mini-category-category-filter");
+    const refreshMiniCategoriesButton = document.getElementById("refresh-mini-categories");
+    const addMiniCategoryButton = document.getElementById("add-mini-category-button");
+
+    // Mini-Category modal
+    const miniCategoryModal = document.getElementById("mini-category-modal");
+    const miniCategoryForm = document.getElementById("mini-category-form");
+    const miniCategoryIdInput = document.getElementById("mini-category-id");
+    const miniCategoryNameInput = document.getElementById("mini-category-name");
+    const miniCategorySlugInput = document.getElementById("mini-category-slug");
+    const miniCategoryDescriptionInput = document.getElementById("mini-category-description");
+    const miniCategoryImageUrlInput = document.getElementById("mini-category-image-url");
+    const miniCategoryCategorySelect = document.getElementById("mini-category-category");
+    const miniCategoryIsActiveInput = document.getElementById("mini-category-is-active");
+    const miniCategorySortOrderInput = document.getElementById("mini-category-sort-order");
+    const saveMiniCategoryButton = document.getElementById("save-mini-category-button");
+    const cancelMiniCategoryButton = document.getElementById("cancel-mini-category-button");
+    const closeMiniCategoryButton = document.getElementById("close-mini-category-modal");
+    const closeMiniCategoryOverlay = document.getElementById("close-mini-category-overlay");
+    const miniCategoryModalTitle = document.getElementById("mini-category-modal-title");
+    const miniCategoryFormFeedback = document.getElementById("mini-category-form-feedback");
+
+    let editingMiniCategoryId = null;
+    let allMiniCategories = [];
+    let allCategoriesForMini = [];
+    let allShopsForMini = [];
+
+    // Load mini-categories
+    async function loadMiniCategories() {
+        hideMiniCategoryMessage();
+        miniCategoriesTableBody.replaceChildren(createLoadingRow(9, "Loading mini-categories..."));
+
+        try {
+            // Load mini-categories, categories, and shops in parallel
+            const [miniRes, catRes, shopRes] = await Promise.all([
+                fetch(`${API_BASE_URL}/admin/mini-categories`, { credentials: "include" }),
+                fetch(`${API_BASE_URL}/admin/categories`, { credentials: "include" }),
+                fetch(`${API_BASE_URL}/admin/shops`, { credentials: "include" })
+            ]);
+
+            const [miniResult, catResult, shopResult] = await Promise.all([
+                miniRes.json(),
+                catRes.json(),
+                shopRes.json()
+            ]);
+
+            if (!miniRes.ok || !miniResult.success) {
+                throw new Error(miniResult.message || "Unable to load mini-categories.");
+            }
+
+            allMiniCategories = miniResult.data || [];
+            allCategoriesForMini = catResult.data || [];
+            allShopsForMini = shopResult.data || [];
+
+            // Populate filter dropdowns
+            populateMiniCategoryFilters();
+
+            renderMiniCategories();
+
+        } catch (error) {
+            console.error("Mini-categories load error:", error);
+            miniCategoriesTableBody.replaceChildren(createErrorRow(9, error.message));
+        }
+    }
+
+    // Populate filter dropdowns
+    function populateMiniCategoryFilters() {
+        // Shop filter
+        miniCategoryShopFilter.replaceChildren();
+        const shopAllOption = createElement("option", "All Shops");
+        shopAllOption.value = "";
+        miniCategoryShopFilter.appendChild(shopAllOption);
+
+        allShopsForMini.forEach(shop => {
+            const option = createElement("option", shop.name);
+            option.value = shop.id;
+            miniCategoryShopFilter.appendChild(option);
+        });
+
+        // Category filter
+        miniCategoryCategoryFilter.replaceChildren();
+        const catAllOption = createElement("option", "All Categories");
+        catAllOption.value = "";
+        miniCategoryCategoryFilter.appendChild(catAllOption);
+
+        allCategoriesForMini.forEach(cat => {
+            const option = createElement("option", cat.name);
+            option.value = cat.id;
+            miniCategoryCategoryFilter.appendChild(option);
+        });
+    }
+
+    // Render mini-categories
+    function renderMiniCategories() {
+        miniCategoriesTableBody.replaceChildren();
+
+        const search = miniCategorySearchInput.value.trim().toLowerCase();
+        const shopFilter = miniCategoryShopFilter.value;
+        const catFilter = miniCategoryCategoryFilter.value;
+
+        const filtered = allMiniCategories.filter(mc => {
+            const matchesSearch = mc.name.toLowerCase().includes(search) || mc.slug.toLowerCase().includes(search);
+            const matchesShop = !shopFilter || mc.category?.shop?.id == shopFilter;
+            const matchesCat = !catFilter || mc.categoryId == catFilter;
+            return matchesSearch && matchesShop && matchesCat;
+        });
+
+        if (!filtered.length) {
+            miniCategoriesTableBody.appendChild(createErrorRow(9, "No mini-categories found."));
+            return;
+        }
+
+        filtered.forEach(mc => {
+            const row = document.createElement("tr");
+            row.appendChild(createElement("td", String(mc.id)));
+            row.appendChild(createElement("td", mc.name));
+            row.appendChild(createElement("td", mc.slug));
+            row.appendChild(createElement("td", mc.category?.name || "—"));
+            row.appendChild(createElement("td", mc.category?.shop?.name || "—"));
+            row.appendChild(createElement("td", String(mc.productCount || 0)));
+            row.appendChild(createElement(
+                "td",
+                mc.isActive ? "Active" : "Inactive",
+                mc.isActive ? "stock-available" : "stock-out"
+            ));
+            row.appendChild(createElement("td", formatDate(mc.createdAt)));
+
+            const actionCell = document.createElement("td");
+            actionCell.style.display = "flex";
+            actionCell.style.gap = "6px";
+
+            const editButton = createElement("button", "Edit", "admin-view-button");
+            editButton.type = "button";
+            editButton.addEventListener("click", () => openMiniCategoryModal(mc));
+
+            const deleteButton = createElement("button", "Delete", "admin-view-button");
+            deleteButton.type = "button";
+            deleteButton.style.background = "#fff";
+            deleteButton.style.color = "#dc2626";
+            deleteButton.style.borderColor = "#dc2626";
+            deleteButton.addEventListener("click", () => deleteMiniCategory(mc));
+
+            actionCell.append(editButton, deleteButton);
+            row.appendChild(actionCell);
+            miniCategoriesTableBody.appendChild(row);
+        });
+    }
+
+    // Mini-Category modal
+    function openMiniCategoryModal(mc = null) {
+        miniCategoryForm.reset();
+        miniCategoryFormFeedback.textContent = "";
+        miniCategoryFormFeedback.className = "product-form-feedback";
+        editingMiniCategoryId = mc?.id || null;
+
+        // Populate category dropdown
+        miniCategoryCategorySelect.replaceChildren();
+        const catPlaceholder = createElement("option", "Select Category");
+        catPlaceholder.value = "";
+        miniCategoryCategorySelect.appendChild(catPlaceholder);
+
+        allCategoriesForMini.forEach(cat => {
+            const option = createElement("option", `${cat.name} (${cat.shop?.name || 'No Shop'})`);
+            option.value = cat.id;
+            miniCategoryCategorySelect.appendChild(option);
+        });
+
+        if (mc) {
+            miniCategoryModalTitle.textContent = "Edit Mini-Category";
+            saveMiniCategoryButton.textContent = "Update Mini-Category";
+            miniCategoryIdInput.value = mc.id;
+            miniCategoryNameInput.value = mc.name;
+            miniCategorySlugInput.value = mc.slug;
+            miniCategoryDescriptionInput.value = mc.description || "";
+            miniCategoryImageUrlInput.value = mc.imageUrl || "";
+            miniCategoryCategorySelect.value = mc.categoryId || "";
+            miniCategoryIsActiveInput.checked = mc.isActive;
+            miniCategorySortOrderInput.value = mc.sortOrder || 0;
+        } else {
+            miniCategoryModalTitle.textContent = "Add Mini-Category";
+            saveMiniCategoryButton.textContent = "Save Mini-Category";
+            miniCategoryIdInput.value = "";
+            miniCategoryIsActiveInput.checked = true;
+            miniCategorySortOrderInput.value = 0;
+        }
+
+        miniCategoryModal.hidden = false;
+        miniCategoryNameInput.focus();
+    }
+
+    function closeMiniCategoryModal() {
+        miniCategoryModal.hidden = true;
+        editingMiniCategoryId = null;
+    }
+
+    closeMiniCategoryButton.addEventListener("click", closeMiniCategoryModal);
+    closeMiniCategoryOverlay.addEventListener("click", closeMiniCategoryModal);
+    cancelMiniCategoryButton.addEventListener("click", closeMiniCategoryModal);
+
+    miniCategoryForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        miniCategoryFormFeedback.textContent = "";
+        miniCategoryFormFeedback.className = "product-form-feedback";
+
+        const name = miniCategoryNameInput.value.trim();
+        const slug = miniCategorySlugInput.value.trim();
+        const description = miniCategoryDescriptionInput.value.trim() || null;
+        const imageUrl = miniCategoryImageUrlInput.value.trim() || null;
+        const categoryId = Number(miniCategoryCategorySelect.value);
+        const isActive = miniCategoryIsActiveInput.checked;
+        const sortOrder = Number(miniCategorySortOrderInput.value) || 0;
+
+        if (!name) {
+            miniCategoryFormFeedback.textContent = "Mini-category name is required.";
+            miniCategoryFormFeedback.classList.add("error");
+            return;
+        }
+
+        if (!categoryId) {
+            miniCategoryFormFeedback.textContent = "Category is required.";
+            miniCategoryFormFeedback.classList.add("error");
+            return;
+        }
+
+        const isEditing = editingMiniCategoryId !== null;
+        const url = isEditing
+            ? `${API_BASE_URL}/admin/mini-categories/${editingMiniCategoryId}`
+            : `${API_BASE_URL}/admin/mini-categories`;
+        const method = isEditing ? "PUT" : "POST";
+
+        saveMiniCategoryButton.disabled = true;
+        saveMiniCategoryButton.textContent = isEditing ? "Updating..." : "Saving...";
+
+        try {
+            const response = await fetch(url, {
+                method,
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name, slug, description, imageUrl, categoryId, isActive, sortOrder })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Unable to save mini-category.");
+            }
+
+            closeMiniCategoryModal();
+            await loadMiniCategories();
+            showMiniCategoryMessage(isEditing ? "Mini-category updated." : "Mini-category created.");
+
+        } catch (error) {
+            console.error("Mini-category save error:", error);
+            miniCategoryFormFeedback.textContent = error.message;
+            miniCategoryFormFeedback.classList.add("error");
+        } finally {
+            saveMiniCategoryButton.disabled = false;
+            saveMiniCategoryButton.textContent = isEditing ? "Update Mini-Category" : "Save Mini-Category";
+        }
+    });
+
+    // Delete mini-category
+    async function deleteMiniCategory(mc) {
+        if (!(await Dialog.confirm(
+            `Delete mini-category "${mc.name}"? This cannot be undone.`,
+            "Delete Mini-Category"
+        ))) return;
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/admin/mini-categories/${mc.id}`, {
+                method: "DELETE",
+                credentials: "include"
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Unable to delete mini-category.");
+            }
+
+            await loadMiniCategories();
+            showMiniCategoryMessage("Mini-category deleted.");
+
+        } catch (error) {
+            console.error("Mini-category delete error:", error);
+            showMiniCategoryMessage(error.message);
+        }
+    }
+
+    // Search and filter handlers
+    miniCategorySearchInput.addEventListener("input", renderMiniCategories);
+    miniCategoryShopFilter.addEventListener("change", renderMiniCategories);
+    miniCategoryCategoryFilter.addEventListener("change", renderMiniCategories);
+
+    // Refresh button
+    addMiniCategoryButton.addEventListener("click", () => openMiniCategoryModal());
+    refreshMiniCategoriesButton.addEventListener("click", loadMiniCategories);
+
+    // Message helpers
+    function showMiniCategoryMessage(message) {
+        Dialog.toast(message, 'info');
+    }
+    function hideMiniCategoryMessage() {
+        // No-op - toasts auto-dismiss
+    }
+
+    // ============================================
+    // UPDATE SECTIONS OBJECT AND SHOWSECTION
+    // ============================================
+
+    const navLinks = document.querySelectorAll(".admin-nav a[href^='#']");
+
+    const sections = {
+        dashboard: document.getElementById("dashboard"),
+        orders: document.getElementById("orders"),
+        products: document.getElementById("products"),
+        customers: document.getElementById("customers"),
+        "categories-brands": document.getElementById("categories-brands"),
+        shops: document.getElementById("shops"),
+        "mini-categories": document.getElementById("mini-categories")
+    };
+
+    function showSection(sectionId) {
+        // Hide all sections
+        Object.values(sections).forEach(section => {
+            if (section) section.hidden = true;
+        });
+
+        // Show selected section
+        const target = sections[sectionId];
+        if (target) target.hidden = false;
+
+        // Update active nav link
+        navLinks.forEach(link => {
+            link.classList.toggle("active", link.getAttribute("href") === `#${sectionId}`);
+        });
+
+        // Update URL hash without scrolling
+        history.replaceState(null, "", `#${sectionId}`);
+
+        // Load section-specific data
+        if (sectionId === "categories-brands") {
+            loadCategories();
+            loadBrands();
+        } else if (sectionId === "shops") {
+            loadShops();
+        } else if (sectionId === "mini-categories") {
+            loadMiniCategories();
+        }
+    }
+
+    // Handle initial hash on page load
+    const initialHash = window.location.hash.slice(1) || "dashboard";
+    if (sections[initialHash]) {
+        showSection(initialHash);
+    }
+
+    // Click handlers for nav links
+    navLinks.forEach(link => {
+        link.addEventListener("click", event => {
+            event.preventDefault();
+            const sectionId = link.getAttribute("href").slice(1);
+            showSection(sectionId);
+        });
+    });
 
     refreshButton.addEventListener("click", () => {
         loadOrders();

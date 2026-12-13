@@ -30,6 +30,8 @@
                 <a href="#products">Products</a>
                 <a href="#customers">Customers</a>
                 <a href="#categories-brands">Categories &amp; Brands</a>
+                <a href="#shops">Shops</a>
+                <a href="#mini-categories">Mini-Categories</a>
                 <a href="./index.html">View Store</a>
             </nav>
 
@@ -501,6 +503,118 @@
 
         </section>
 
+            <!-- Shops Management -->
+            <section id="shops" class="admin-section" hidden>
+
+                <div class="admin-section-heading">
+                    <div>
+                        <h2>Shop Management</h2>
+                        <p>Manage shops and their hierarchy.</p>
+                    </div>
+
+                    <button type="button" id="add-shop-button"
+                            class="admin-refresh-button">
+                        + Add Shop
+                    </button>
+                </div>
+
+                <div class="admin-filters">
+                    <div class="admin-search">
+                        <label for="shop-search">Search shops</label>
+                        <input type="search" id="shop-search" placeholder="Search by name or slug">
+                    </div>
+                    <button type="button" id="refresh-shops"
+                            class="admin-filter-button">
+                        Refresh Shops
+                    </button>
+                </div>
+
+                <div id="shop-message" class="admin-message" hidden role="status" aria-live="polite"></div>
+
+                <div class="admin-table-container">
+                    <table class="admin-orders-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Slug</th>
+                                <th>Categories</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="shops-table-body">
+                            <tr><td colspan="7" class="admin-table-message">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+            <!-- Mini-Categories Management -->
+            <section id="mini-categories" class="admin-section" hidden>
+
+                <div class="admin-section-heading">
+                    <div>
+                        <h2>Mini-Category Management</h2>
+                        <p>Manage mini-categories within categories.</p>
+                    </div>
+
+                    <button type="button" id="add-mini-category-button"
+                            class="admin-refresh-button">
+                        + Add Mini-Category
+                    </button>
+                </div>
+
+                <div class="admin-filters">
+                    <div class="admin-search">
+                        <label for="mini-category-search">Search mini-categories</label>
+                        <input type="search" id="mini-category-search" placeholder="Search by name or slug">
+                    </div>
+                    <div class="admin-status-filter">
+                        <label for="mini-category-shop-filter">Filter by Shop</label>
+                        <select id="mini-category-shop-filter">
+                            <option value="">All Shops</option>
+                        </select>
+                    </div>
+                    <div class="admin-status-filter">
+                        <label for="mini-category-category-filter">Filter by Category</label>
+                        <select id="mini-category-category-filter">
+                            <option value="">All Categories</option>
+                        </select>
+                    </div>
+                    <button type="button" id="refresh-mini-categories"
+                            class="admin-filter-button">
+                        Refresh Mini-Categories
+                    </button>
+                </div>
+
+                <div id="mini-category-message" class="admin-message" hidden role="status" aria-live="polite"></div>
+
+                <div class="admin-table-container">
+                    <table class="admin-orders-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Slug</th>
+                                <th>Category</th>
+                                <th>Shop</th>
+                                <th>Products</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mini-categories-table-body">
+                            <tr><td colspan="9" class="admin-table-message">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
         </main>
                 
         <!-- Order Details Modal -->
@@ -613,7 +727,114 @@
             </form>
         </section>
     </div>
-    
+
+    <!-- Add/Edit Shop Modal -->
+    <div id="shop-modal" class="order-modal" hidden>
+        <div class="order-modal-overlay" id="close-shop-overlay"></div>
+        <section class="order-modal-content" role="dialog" aria-modal="true" aria-labelledby="shop-modal-title">
+            <div class="order-modal-header">
+                <div>
+                    <p class="admin-eyebrow">SHOP MANAGEMENT</p>
+                    <h2 id="shop-modal-title">Add Shop</h2>
+                </div>
+                <button type="button" id="close-shop-modal" class="order-modal-close" aria-label="Close">&times;</button>
+            </div>
+            <form id="shop-form" class="product-form">
+                <input type="hidden" name="id" id="shop-id">
+                <div class="product-form-group">
+                    <label for="shop-name">Shop Name *</label>
+                    <input type="text" id="shop-name" name="name" maxlength="100" required>
+                </div>
+                <div class="product-form-group">
+                    <label for="shop-slug">Slug *</label>
+                    <input type="text" id="shop-slug" name="slug" maxlength="120" required>
+                    <small>URL-friendly identifier (auto-generated from name)</small>
+                </div>
+                <div class="product-form-group">
+                    <label for="shop-description">Description</label>
+                    <textarea id="shop-description" name="description" rows="3"></textarea>
+                </div>
+                <div class="product-form-group">
+                    <label for="shop-image-url">Image URL</label>
+                    <input type="url" id="shop-image-url" name="imageUrl" placeholder="https://example.com/shop.jpg">
+                </div>
+                <div class="product-form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="shop-is-active" name="isActive" checked>
+                        <span>Active</span>
+                    </label>
+                </div>
+                <div class="product-form-group">
+                    <label for="shop-sort-order">Sort Order</label>
+                    <input type="number" id="shop-sort-order" name="sortOrder" value="0" min="0">
+                </div>
+                <div id="shop-form-feedback" class="product-form-feedback" role="status" aria-live="polite"></div>
+                <div class="product-form-actions">
+                    <button type="button" id="cancel-shop-button" class="admin-filter-button">Cancel</button>
+                    <button type="submit" id="save-shop-button" class="admin-refresh-button">Save Shop</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <!-- Add/Edit Mini-Category Modal -->
+    <div id="mini-category-modal" class="order-modal" hidden>
+        <div class="order-modal-overlay" id="close-mini-category-overlay"></div>
+        <section class="order-modal-content" role="dialog" aria-modal="true" aria-labelledby="mini-category-modal-title">
+            <div class="order-modal-header">
+                <div>
+                    <p class="admin-eyebrow">MINI-CATEGORY MANAGEMENT</p>
+                    <h2 id="mini-category-modal-title">Add Mini-Category</h2>
+                </div>
+                <button type="button" id="close-mini-category-modal" class="order-modal-close" aria-label="Close">&times;</button>
+            </div>
+            <form id="mini-category-form" class="product-form">
+                <input type="hidden" name="id" id="mini-category-id">
+                <div class="product-form-group">
+                    <label for="mini-category-name">Mini-Category Name *</label>
+                    <input type="text" id="mini-category-name" name="name" maxlength="100" required>
+                </div>
+                <div class="product-form-group">
+                    <label for="mini-category-slug">Slug *</label>
+                    <input type="text" id="mini-category-slug" name="slug" maxlength="120" required>
+                    <small>URL-friendly identifier (auto-generated from name)</small>
+                </div>
+                <div class="product-form-group">
+                    <label for="mini-category-description">Description</label>
+                    <textarea id="mini-category-description" name="description" rows="3"></textarea>
+                </div>
+                <div class="product-form-group">
+                    <label for="mini-category-image-url">Image URL</label>
+                    <input type="url" id="mini-category-image-url" name="imageUrl" placeholder="https://example.com/mini-category.jpg">
+                </div>
+                <div class="product-form-group">
+                    <label for="mini-category-category">Category *</label>
+                    <select id="mini-category-category" name="categoryId" required>
+                        <option value="">Select Category</option>
+                    </select>
+                </div>
+                <div class="product-form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="mini-category-is-active" name="isActive" checked>
+                        <span>Active</span>
+                    </label>
+                </div>
+                <div class="product-form-group">
+                    <label for="mini-category-sort-order">Sort Order</label>
+                    <input type="number" id="mini-category-sort-order" name="sortOrder" value="0" min="0">
+                </div>
+                <div id="mini-category-form-feedback" class="product-form-feedback" role="status" aria-live="polite"></div>
+                <div class="product-form-actions">
+                    <button type="button" id="cancel-mini-category-button" class="admin-filter-button">Cancel</button>
+                    <button type="submit" id="save-mini-category-button" class="admin-refresh-button">Save Mini-Category</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <!-- Custom Dialog Container (for alerts, confirms, toasts) -->
+    <div id="dialog-container" class="dialog-container" hidden></div>
+
     <!-- Add Product Modal -->
     <div id="product-modal" class="order-modal" hidden>
         <div class="order-modal-overlay" id="close-product-overlay"></div>

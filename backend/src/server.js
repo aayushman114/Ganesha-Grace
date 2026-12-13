@@ -5,6 +5,7 @@ const cookieParser = require("cookie-parser");
 const { randomBytes, createHash } = require("crypto");
 require("dotenv").config();
 
+const { Prisma } = require("@prisma/client");
 const prisma = require("./config/prisma");
 
 const app = express();
@@ -518,6 +519,284 @@ app.get("/api/shops/:slug", async (req, res) => {
     console.error("Get shop error:", error);
     res.status(500).json({ success: false, message: "Failed to fetch shop" });
   }
+});
+// ============================================
+// PUBLIC - HIERARCHY ENDPOINTS (Phase 3)
+// ============================================
+
+// GET /api/shops/:slug/categories - Nested categories for a shop
+app.get("/api/shops/:slug/categories", async (req, res) => {
+    try {
+        const shop = await prisma.shop.findUnique({
+            where: { slug: req.params.slug, isActive: true },
+            select: { id: true }
+        });
+
+        if (!shop) {
+            return res.status(404).json({ success: false, message: "Shop not found" });
+        }
+
+        // Fetch top-level categories with full nested tree
+        const categories = await prisma.category.findMany({
+            where: {
+                shopId: shop.id,
+                isActive: true,
+                parentId: null
+            },
+            orderBy: { sortOrder: "asc" },
+            include: {
+                other_category: { // Subcategories (self-referencing relation)
+                    where: { isActive: true },
+                    orderBy: { sortOrder: "asc" },
+                    include: {
+                        other_category: { // Level 3 subcategories
+                            where: { isActive: true },
+                            orderBy: { sortOrder: "asc" },
+                            include: {
+                                miniCategory: {
+                                    where: { isActive: true },
+                                    orderBy: { sortOrder: "asc" }
+                                }
+                            }
+                        },
+                        miniCategory: {
+                            where: { isActive: true },
+                            orderBy: { sortOrder: "asc" }
+                        }
+                    }
+                },
+                miniCategory: {
+                    where: { isActive: true },
+                    orderBy: { sortOrder: "asc" }
+                }
+            }
+        });
+
+        return res.status(200).json({
+            success: true,
+            data: categories
+        });
+
+    } catch (error) {
+        console.error("Get shop categories error:", error);
+        return res.status(500).json({ success: false, message: "Failed to fetch shop categories" });
+    }
+});
+
+// GET /api/categories/:id/tree - Full category tree with mini-categories
+app.get("/api/categories/:id/tree", async (req, res) => {
+    try {
+        const categoryId = Number(req.params.id);
+        if (!Number.isSafeInteger(categoryId) || categoryId < 1) {
+            return res.status(400).json({ success: false, message: "Invalid category ID" });
+        }
+
+        // Get the category with its ancestors (for breadcrumb)
+        const category = await prisma.category.findUnique({
+            where: { id: categoryId, isActive: true },
+            include: {
+                category: { // Parent category (relation name is 'category' for parent)
+                    select: { id: true, name: true, slug: true, parentId: true }
+                }
+            }
+        });
+
+        if (!category) {
+            return res.status(404).json({ success: false, message: "Category not found" });
+        }
+
+        // Build breadcrumb trail
+        const breadcrumb = [];
+        let current = category.category; // Parent relation is 'category'
+        while (current) {
+            breadcrumb.unshift({ id: current.id, name: current.name, slug: current.slug });
+            current = await prisma.category.findUnique({
+                where: { id: current.parentId },
+                select: { id: true, name: true, slug: true, parentId: true }
+            });
+        }
+        breadcrumb.push({ id: category.id, name: category.name, slug: category.slug });
+
+        // Get full subtree (descendants + mini-categories)
+        const descendants = await prisma.category.findMany({
+            where: {
+                // Recursive: find all descendants using parentId path
+                // Prisma doesn't support recursive CTE directly, so we fetch all and filter in JS
+            },
+            orderBy: { sortOrder: "asc" }
+        });
+
+        // Simpler approach: fetch category with all nested children and mini-categories
+        const categoryWithTree = await prisma.category.findUnique({
+            where: { id: categoryId },
+            include: {
+                other_category: {
+                    where: { isActive: true },
+                    orderBy: { sortOrder: "asc" },
+                    include: {
+                        other_category: {
+                            where: { isActive: true },
+                            orderBy: { sortOrder: "asc" },
+                            include: {
+                                other_category: {
+                                    where: { isActive: true },
+                                    orderBy: { sortOrder: "asc" },
+                                    include: {
+                                        miniCategory: {
+                                            where: { isActive: true },
+                                            orderBy: { sortOrder: "asc" }
+                                        }
+                                    }
+                                },
+                                miniCategory: {
+                                    where: { isActive: true },
+                                    orderBy: { sortOrder: "asc" }
+                                }
+                            }
+                        },
+                        miniCategory: {
+                            where: { isActive: true },
+                            orderBy: { sortOrder: "asc" }
+                        }
+                    }
+                },
+                miniCategory: {
+                    where: { isActive: true },
+                    orderBy: { sortOrder: "asc" }
+                }
+            }
+        });
+
+        return res.status(200).json({
+            success: true,
+            data: {
+                category: categoryWithTree,
+                breadcrumb
+            }
+        });
+
+    } catch (error) {
+        console.error("Get category tree error:", error);
+        return res.status(500).json({ success: false, message: "Failed to fetch category tree" });
+    }
+});
+
+// GET /api/mini-categories/:id/products - Products with filters & pagination
+app.get("/api/mini-categories/:id/products", async (req, res) => {
+    try {
+        const miniCategoryId = Number(req.params.id);
+        if (!Number.isSafeInteger(miniCategoryId) || miniCategoryId < 1) {
+            return res.status(400).json({ success: false, message: "Invalid mini-category ID" });
+        }
+
+        // Verify mini-category exists and is active
+        const miniCategory = await prisma.miniCategory.findUnique({
+            where: { id: miniCategoryId, isActive: true },
+            select: { id: true, name: true, slug: true, categoryId: true }
+        });
+
+        if (!miniCategory) {
+            return res.status(404).json({ success: false, message: "Mini-category not found" });
+        }
+
+        // Parse query parameters
+        const page = Math.max(1, parseInt(req.query.page) || 1);
+        const limit = Math.min(50, Math.max(1, parseInt(req.query.limit) || 20));
+        const sort = req.query.sort || "featured";
+        const minPrice = req.query.minPrice ? parseFloat(req.query.minPrice) : undefined;
+        const maxPrice = req.query.maxPrice ? parseFloat(req.query.maxPrice) : undefined;
+        const minRating = req.query.minRating ? parseFloat(req.query.minRating) : undefined;
+        const inStock = req.query.inStock === "true";
+        const search = req.query.search?.trim();
+
+        // Build where clause
+        const where = {
+            miniCategoryId,
+            isActive: true,
+            ...(inStock && { stock: { gt: 0 } }),
+            ...(minPrice !== undefined && { price: { gte: minPrice } }),
+            ...(maxPrice !== undefined && { price: { lte: maxPrice } }),
+            ...(minRating !== undefined && { averageRating: { gte: minRating } }),
+            ...(search && {
+                OR: [
+                    { name: { contains: search, mode: "insensitive" } },
+                    { description: { contains: search, mode: "insensitive" } }
+                ]
+            })
+        };
+
+        // Build orderBy
+        let orderBy = { createdAt: "desc" }; // default: newest
+        switch (sort) {
+            case "price-asc": orderBy = { price: "asc" }; break;
+            case "price-desc": orderBy = { price: "desc" }; break;
+            case "rating": orderBy = { averageRating: "desc" }; break;
+            case "featured": orderBy = [{ featured: "desc" }, { createdAt: "desc" }]; break;
+            case "newest": orderBy = { createdAt: "desc" }; break;
+        }
+
+        const [products, total] = await Promise.all([
+            prisma.product.findMany({
+                where,
+                orderBy,
+                skip: (page - 1) * limit,
+                take: limit,
+                include: {
+                    brand: { select: { id: true, name: true } },
+                    miniCategory: { select: { id: true, name: true, slug: true } }
+                }
+            }),
+            prisma.product.count({ where })
+        ]);
+
+        const totalPages = Math.ceil(total / limit);
+
+        return res.status(200).json({
+            success: true,
+            data: {
+                miniCategory: {
+                    id: miniCategory.id,
+                    name: miniCategory.name,
+                    slug: miniCategory.slug
+                },
+                products: products.map(p => ({
+                    id: p.id,
+                    name: p.name,
+                    slug: p.slug,
+                    description: p.description,
+                    price: p.price,
+                    originalPrice: p.originalPrice,
+                    averageRating: p.rating, // Note: field is 'rating' not 'averageRating'
+                    reviewCount: p.reviewCount,
+                    stock: p.stock,
+                    featured: p.featured,
+                    primaryImage: p.imageUrl, // Use imageUrl field directly
+                    brand: p.brand,
+                    miniCategory: p.miniCategory
+                })),
+                pagination: {
+                    page,
+                    limit,
+                    total,
+                    totalPages,
+                    hasNext: page < totalPages,
+                    hasPrev: page > 1
+                },
+                filters: {
+                    sort,
+                    minPrice,
+                    maxPrice,
+                    minRating,
+                    inStock,
+                    search
+                }
+            }
+        });
+
+    } catch (error) {
+        console.error("Get mini-category products error:", error);
+        return res.status(500).json({ success: false, message: "Failed to fetch products" });
+    }
 });
 
 
@@ -2484,6 +2763,521 @@ app.delete("/api/admin/brands/:id", async (req, res) => {
         }
         console.error("Brand delete error:", error);
         return res.status(500).json({ success: false, message: "Unable to delete brand." });
+    }
+});
+
+// ============================================
+// ADMIN - SHOPS MANAGEMENT
+// ============================================
+
+// GET /api/admin/shops - List all shops
+app.get("/api/admin/shops", async (req, res) => {
+    try {
+        const sessionToken = req.cookies?.gg_admin_session;
+        if (!sessionToken) {
+            return res.status(401).json({ success: false, message: "Please log in." });
+        }
+
+        const tokenHash = createHash("sha256").update(sessionToken).digest("hex");
+        const session = await prisma.session.findUnique({
+            where: { tokenHash },
+            include: { user: true }
+        });
+
+        if (!session || session.expiresAt <= new Date() || !session.user.isActive || session.user.role !== "ADMIN") {
+            return res.status(403).json({ success: false, message: "Administrator access required." });
+        }
+
+        const shops = await prisma.shop.findMany({
+            orderBy: { sortOrder: "asc" },
+            include: {
+                _count: { select: { category: true } }
+            }
+        });
+
+        return res.status(200).json({
+            success: true,
+            data: shops.map(s => ({
+                id: s.id,
+                name: s.name,
+                slug: s.slug,
+                description: s.description,
+                imageUrl: s.imageUrl,
+                isActive: s.isActive,
+                sortOrder: s.sortOrder,
+                categoryCount: s._count.category,
+                createdAt: s.createdAt,
+                updatedAt: s.updatedAt
+            }))
+        });
+
+    } catch (error) {
+        console.error("Shops fetch error:", error);
+        return res.status(500).json({ success: false, message: "Unable to load shops." });
+    }
+});
+
+// POST /api/admin/shops - Create shop
+app.post("/api/admin/shops", async (req, res) => {
+    try {
+        const sessionToken = req.cookies?.gg_admin_session;
+        if (!sessionToken) {
+            return res.status(401).json({ success: false, message: "Please log in." });
+        }
+
+        const tokenHash = createHash("sha256").update(sessionToken).digest("hex");
+        const session = await prisma.session.findUnique({
+            where: { tokenHash },
+            include: { user: true }
+        });
+
+        if (!session || session.expiresAt <= new Date() || !session.user.isActive || session.user.role !== "ADMIN") {
+            return res.status(403).json({ success: false, message: "Administrator access required." });
+        }
+
+        const { name, slug, description, imageUrl, isActive, sortOrder } = req.body || {};
+
+        if (!name || typeof name !== "string" || !name.trim()) {
+            return res.status(400).json({ success: false, message: "Shop name is required." });
+        }
+
+        const cleanName = name.trim();
+        if (cleanName.length > 100) {
+            return res.status(400).json({ success: false, message: "Name must not exceed 100 characters." });
+        }
+
+        let cleanSlug = slug?.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "") || cleanName.toLowerCase().replace(/\s+/g, "-");
+        if (cleanSlug.length > 120) cleanSlug = cleanSlug.slice(0, 120);
+
+        // Check unique
+        const existing = await prisma.shop.findFirst({
+            where: { OR: [{ name: cleanName }, { slug: cleanSlug }] }
+        });
+        if (existing) {
+            return res.status(409).json({ success: false, message: "Shop with this name or slug already exists." });
+        }
+
+        const shop = await prisma.shop.create({
+            data: {
+                name: cleanName,
+                slug: cleanSlug,
+                description: description?.trim() || null,
+                imageUrl: imageUrl?.trim() || null,
+                isActive: isActive !== undefined ? Boolean(isActive) : true,
+                sortOrder: Number.isSafeInteger(sortOrder) ? sortOrder : 0
+            }
+        });
+
+        return res.status(201).json({ success: true, message: "Shop created.", data: shop });
+
+    } catch (error) {
+        if (error.code === "P2002") {
+            return res.status(409).json({ success: false, message: "Shop already exists." });
+        }
+        console.error("Shop create error:", error);
+        return res.status(500).json({ success: false, message: "Unable to create shop." });
+    }
+});
+
+// PUT /api/admin/shops/:id - Update shop
+app.put("/api/admin/shops/:id", async (req, res) => {
+    try {
+        const sessionToken = req.cookies?.gg_admin_session;
+        if (!sessionToken) {
+            return res.status(401).json({ success: false, message: "Please log in." });
+        }
+
+        const tokenHash = createHash("sha256").update(sessionToken).digest("hex");
+        const session = await prisma.session.findUnique({
+            where: { tokenHash },
+            include: { user: true }
+        });
+
+        if (!session || session.expiresAt <= new Date() || !session.user.isActive || session.user.role !== "ADMIN") {
+            return res.status(403).json({ success: false, message: "Administrator access required." });
+        }
+
+        const shopId = Number(req.params.id);
+        if (!Number.isSafeInteger(shopId) || shopId < 1) {
+            return res.status(400).json({ success: false, message: "Invalid shop ID." });
+        }
+
+        const { name, slug, description, imageUrl, isActive, sortOrder } = req.body || {};
+
+        if (!name || typeof name !== "string" || !name.trim()) {
+            return res.status(400).json({ success: false, message: "Shop name is required." });
+        }
+
+        const cleanName = name.trim();
+        if (cleanName.length > 100) {
+            return res.status(400).json({ success: false, message: "Name must not exceed 100 characters." });
+        }
+
+        let cleanSlug = slug?.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "") || cleanName.toLowerCase().replace(/\s+/g, "-");
+        if (cleanSlug.length > 120) cleanSlug = cleanSlug.slice(0, 120);
+
+        // Check exists
+        const existingShop = await prisma.shop.findUnique({ where: { id: shopId } });
+        if (!existingShop) {
+            return res.status(404).json({ success: false, message: "Shop not found." });
+        }
+
+        // Check unique (excluding self)
+        const conflict = await prisma.shop.findFirst({
+            where: {
+                OR: [{ name: cleanName }, { slug: cleanSlug }],
+                NOT: { id: shopId }
+            }
+        });
+        if (conflict) {
+            return res.status(409).json({ success: false, message: "Shop with this name or slug already exists." });
+        }
+
+        const shop = await prisma.shop.update({
+            where: { id: shopId },
+            data: {
+                name: cleanName,
+                slug: cleanSlug,
+                description: description?.trim() || null,
+                imageUrl: imageUrl?.trim() || null,
+                isActive: isActive !== undefined ? Boolean(isActive) : existingShop.isActive,
+                sortOrder: Number.isSafeInteger(sortOrder) ? sortOrder : existingShop.sortOrder
+            }
+        });
+
+        return res.status(200).json({ success: true, message: "Shop updated.", data: shop });
+
+    } catch (error) {
+        if (error.code === "P2002") {
+            return res.status(409).json({ success: false, message: "Shop already exists." });
+        }
+        console.error("Shop update error:", error);
+        return res.status(500).json({ success: false, message: "Unable to update shop." });
+    }
+});
+
+// DELETE /api/admin/shops/:id - Delete shop
+app.delete("/api/admin/shops/:id", async (req, res) => {
+    try {
+        const sessionToken = req.cookies?.gg_admin_session;
+        if (!sessionToken) {
+            return res.status(401).json({ success: false, message: "Please log in." });
+        }
+
+        const tokenHash = createHash("sha256").update(sessionToken).digest("hex");
+        const session = await prisma.session.findUnique({
+            where: { tokenHash },
+            include: { user: true }
+        });
+
+        if (!session || session.expiresAt <= new Date() || !session.user.isActive || session.user.role !== "ADMIN") {
+            return res.status(403).json({ success: false, message: "Administrator access required." });
+        }
+
+        const shopId = Number(req.params.id);
+        if (!Number.isSafeInteger(shopId) || shopId < 1) {
+            return res.status(400).json({ success: false, message: "Invalid shop ID." });
+        }
+
+        // Check if shop has categories
+        const categoryCount = await prisma.category.count({ where: { shopId } });
+        if (categoryCount > 0) {
+            return res.status(409).json({ success: false, message: `Cannot delete: ${categoryCount} category(ies) use this shop.` });
+        }
+
+        await prisma.shop.delete({ where: { id: shopId } });
+
+        return res.status(200).json({ success: true, message: "Shop deleted." });
+
+    } catch (error) {
+        if (error.code === "P2003") {
+            return res.status(409).json({ success: false, message: "Cannot delete: shop is in use." });
+        }
+        console.error("Shop delete error:", error);
+        return res.status(500).json({ success: false, message: "Unable to delete shop." });
+    }
+});
+
+
+// ============================================
+// ADMIN - MINI-CATEGORIES MANAGEMENT
+// ============================================
+
+// GET /api/admin/mini-categories - List all mini-categories
+app.get("/api/admin/mini-categories", async (req, res) => {
+    try {
+        const sessionToken = req.cookies?.gg_admin_session;
+        if (!sessionToken) {
+            return res.status(401).json({ success: false, message: "Please log in." });
+        }
+
+        const tokenHash = createHash("sha256").update(sessionToken).digest("hex");
+        const session = await prisma.session.findUnique({
+            where: { tokenHash },
+            include: { user: true }
+        });
+
+        if (!session || session.expiresAt <= new Date() || !session.user.isActive || session.user.role !== "ADMIN") {
+            return res.status(403).json({ success: false, message: "Administrator access required." });
+        }
+
+        const { categoryId, shopId } = req.query;
+
+        const where = {};
+        if (categoryId) where.categoryId = Number(categoryId);
+        if (shopId) where.category = { shopId: Number(shopId) };
+
+        const miniCategories = await prisma.miniCategory.findMany({
+            where,
+            orderBy: { sortOrder: "asc" },
+            include: {
+                category: {
+                    select: { id: true, name: true, slug: true, shop: { select: { id: true, name: true } } }
+                },
+                _count: { select: { product: true } }
+            }
+        });
+
+        return res.status(200).json({
+            success: true,
+            data: miniCategories.map(m => ({
+                id: m.id,
+                name: m.name,
+                slug: m.slug,
+                description: m.description,
+                imageUrl: m.imageUrl,
+                isActive: m.isActive,
+                sortOrder: m.sortOrder,
+                categoryId: m.categoryId,
+                category: m.category,
+                productCount: m._count.product,
+                createdAt: m.createdAt,
+                updatedAt: m.updatedAt
+            }))
+        });
+
+    } catch (error) {
+        console.error("Mini-categories fetch error:", error);
+        return res.status(500).json({ success: false, message: "Unable to load mini-categories." });
+    }
+});
+
+// POST /api/admin/mini-categories - Create mini-category
+app.post("/api/admin/mini-categories", async (req, res) => {
+    try {
+        const sessionToken = req.cookies?.gg_admin_session;
+        if (!sessionToken) {
+            return res.status(401).json({ success: false, message: "Please log in." });
+        }
+
+        const tokenHash = createHash("sha256").update(sessionToken).digest("hex");
+        const session = await prisma.session.findUnique({
+            where: { tokenHash },
+            include: { user: true }
+        });
+
+        if (!session || session.expiresAt <= new Date() || !session.user.isActive || session.user.role !== "ADMIN") {
+            return res.status(403).json({ success: false, message: "Administrator access required." });
+        }
+
+        const { name, slug, description, imageUrl, isActive, sortOrder, categoryId } = req.body || {};
+
+        if (!name || typeof name !== "string" || !name.trim()) {
+            return res.status(400).json({ success: false, message: "Mini-category name is required." });
+        }
+
+        const cleanName = name.trim();
+        if (cleanName.length > 100) {
+            return res.status(400).json({ success: false, message: "Name must not exceed 100 characters." });
+        }
+
+        let cleanSlug = slug?.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "") || cleanName.toLowerCase().replace(/\s+/g, "-");
+        if (cleanSlug.length > 120) cleanSlug = cleanSlug.slice(0, 120);
+
+        if (!Number.isSafeInteger(categoryId) || categoryId < 1) {
+            return res.status(400).json({ success: false, message: "Valid category ID is required." });
+        }
+
+        // Verify category exists
+        const category = await prisma.category.findUnique({ where: { id: categoryId } });
+        if (!category) {
+            return res.status(400).json({ success: false, message: "Selected category does not exist." });
+        }
+
+        // Check unique within category
+        const existing = await prisma.miniCategory.findFirst({
+            where: { OR: [{ name: cleanName }, { slug: cleanSlug }], categoryId }
+        });
+        if (existing) {
+            return res.status(409).json({ success: false, message: "Mini-category with this name or slug already exists in this category." });
+        }
+
+        const miniCategory = await prisma.miniCategory.create({
+            data: {
+                name: cleanName,
+                slug: cleanSlug,
+                description: description?.trim() || null,
+                imageUrl: imageUrl?.trim() || null,
+                isActive: isActive !== undefined ? Boolean(isActive) : true,
+                sortOrder: Number.isSafeInteger(sortOrder) ? sortOrder : 0,
+                categoryId
+            },
+            include: {
+                category: { select: { id: true, name: true, slug: true, shop: { select: { id: true, name: true } } } }
+            }
+        });
+
+        return res.status(201).json({ success: true, message: "Mini-category created.", data: miniCategory });
+
+    } catch (error) {
+        if (error.code === "P2002") {
+            return res.status(409).json({ success: false, message: "Mini-category already exists." });
+        }
+        if (error.code === "P2003") {
+            return res.status(400).json({ success: false, message: "Invalid category reference." });
+        }
+        console.error("Mini-category create error:", error);
+        return res.status(500).json({ success: false, message: "Unable to create mini-category." });
+    }
+});
+
+// PUT /api/admin/mini-categories/:id - Update mini-category
+app.put("/api/admin/mini-categories/:id", async (req, res) => {
+    try {
+        const sessionToken = req.cookies?.gg_admin_session;
+        if (!sessionToken) {
+            return res.status(401).json({ success: false, message: "Please log in." });
+        }
+
+        const tokenHash = createHash("sha256").update(sessionToken).digest("hex");
+        const session = await prisma.session.findUnique({
+            where: { tokenHash },
+            include: { user: true }
+        });
+
+        if (!session || session.expiresAt <= new Date() || !session.user.isActive || session.user.role !== "ADMIN") {
+            return res.status(403).json({ success: false, message: "Administrator access required." });
+        }
+
+        const miniCategoryId = Number(req.params.id);
+        if (!Number.isSafeInteger(miniCategoryId) || miniCategoryId < 1) {
+            return res.status(400).json({ success: false, message: "Invalid mini-category ID." });
+        }
+
+        const { name, slug, description, imageUrl, isActive, sortOrder, categoryId } = req.body || {};
+
+        if (!name || typeof name !== "string" || !name.trim()) {
+            return res.status(400).json({ success: false, message: "Mini-category name is required." });
+        }
+
+        const cleanName = name.trim();
+        if (cleanName.length > 100) {
+            return res.status(400).json({ success: false, message: "Name must not exceed 100 characters." });
+        }
+
+        let cleanSlug = slug?.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "") || cleanName.toLowerCase().replace(/\s+/g, "-");
+        if (cleanSlug.length > 120) cleanSlug = cleanSlug.slice(0, 120);
+
+        // Check exists
+        const existingMiniCategory = await prisma.miniCategory.findUnique({ where: { id: miniCategoryId } });
+        if (!existingMiniCategory) {
+            return res.status(404).json({ success: false, message: "Mini-category not found." });
+        }
+
+        // If changing category, verify it exists
+        let targetCategoryId = existingMiniCategory.categoryId;
+        if (categoryId !== undefined && categoryId !== null) {
+            if (!Number.isSafeInteger(categoryId) || categoryId < 1) {
+                return res.status(400).json({ success: false, message: "Valid category ID is required." });
+            }
+            const category = await prisma.category.findUnique({ where: { id: categoryId } });
+            if (!category) {
+                return res.status(400).json({ success: false, message: "Selected category does not exist." });
+            }
+            targetCategoryId = categoryId;
+        }
+
+        // Check unique (excluding self)
+        const conflict = await prisma.miniCategory.findFirst({
+            where: {
+                OR: [{ name: cleanName }, { slug: cleanSlug }],
+                categoryId: targetCategoryId,
+                NOT: { id: miniCategoryId }
+            }
+        });
+        if (conflict) {
+            return res.status(409).json({ success: false, message: "Mini-category with this name or slug already exists in this category." });
+        }
+
+        const miniCategory = await prisma.miniCategory.update({
+            where: { id: miniCategoryId },
+            data: {
+                name: cleanName,
+                slug: cleanSlug,
+                description: description?.trim() || null,
+                imageUrl: imageUrl?.trim() || null,
+                isActive: isActive !== undefined ? Boolean(isActive) : existingMiniCategory.isActive,
+                sortOrder: Number.isSafeInteger(sortOrder) ? sortOrder : existingMiniCategory.sortOrder,
+                categoryId: targetCategoryId
+            },
+            include: {
+                category: { select: { id: true, name: true, slug: true, shop: { select: { id: true, name: true } } } }
+            }
+        });
+
+        return res.status(200).json({ success: true, message: "Mini-category updated.", data: miniCategory });
+
+    } catch (error) {
+        if (error.code === "P2002") {
+            return res.status(409).json({ success: false, message: "Mini-category already exists." });
+        }
+        if (error.code === "P2003") {
+            return res.status(400).json({ success: false, message: "Invalid category reference." });
+        }
+        console.error("Mini-category update error:", error);
+        return res.status(500).json({ success: false, message: "Unable to update mini-category." });
+    }
+});
+
+// DELETE /api/admin/mini-categories/:id - Delete mini-category
+app.delete("/api/admin/mini-categories/:id", async (req, res) => {
+    try {
+        const sessionToken = req.cookies?.gg_admin_session;
+        if (!sessionToken) {
+            return res.status(401).json({ success: false, message: "Please log in." });
+        }
+
+        const tokenHash = createHash("sha256").update(sessionToken).digest("hex");
+        const session = await prisma.session.findUnique({
+            where: { tokenHash },
+            include: { user: true }
+        });
+
+        if (!session || session.expiresAt <= new Date() || !session.user.isActive || session.user.role !== "ADMIN") {
+            return res.status(403).json({ success: false, message: "Administrator access required." });
+        }
+
+        const miniCategoryId = Number(req.params.id);
+        if (!Number.isSafeInteger(miniCategoryId) || miniCategoryId < 1) {
+            return res.status(400).json({ success: false, message: "Invalid mini-category ID." });
+        }
+
+        // Check if mini-category has products
+        const productCount = await prisma.product.count({ where: { miniCategoryId } });
+        if (productCount > 0) {
+            return res.status(409).json({ success: false, message: `Cannot delete: ${productCount} product(s) use this mini-category.` });
+        }
+
+        await prisma.miniCategory.delete({ where: { id: miniCategoryId } });
+
+        return res.status(200).json({ success: true, message: "Mini-category deleted." });
+
+    } catch (error) {
+        if (error.code === "P2003") {
+            return res.status(409).json({ success: false, message: "Cannot delete: mini-category is in use." });
+        }
+        console.error("Mini-category delete error:", error);
+        return res.status(500).json({ success: false, message: "Unable to delete mini-category." });
     }
 });
 
