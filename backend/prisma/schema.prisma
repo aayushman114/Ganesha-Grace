@@ -88,6 +88,7 @@ model order {
   idempotencyRequestHash String?     @db.Char(64)
   user                   user?       @relation(fields: [userId], references: [id], onDelete: Restrict, map: "Order_userId_fkey")
   orderitem              orderitem[]
+  supportTickets         supportTicket[]
 
   @@index([createdAt], map: "Order_createdAt_idx")
   @@index([email], map: "Order_email_idx")
@@ -130,6 +131,7 @@ model product {
   originalPrice   Decimal?    @db.Decimal(10, 2)
   orderitem       orderitem[]
   review          review[]
+  supportTickets  supportTicket[]
   brand           brand       @relation(fields: [brandId], references: [id], map: "Product_brandId_fkey")
   category        category    @relation(fields: [categoryId], references: [id], map: "Product_categoryId_fkey")
   miniCategory    miniCategory? @relation(fields: [miniCategoryId], references: [id], map: "Product_miniCategoryId_fkey")
@@ -155,17 +157,30 @@ model session {
 }
 
 model user {
-  id           Int       @id @default(autoincrement())
-  name         String    @db.VarChar(100)
-  email        String    @unique(map: "User_email_key") @db.VarChar(254)
-  passwordHash String    @db.VarChar(255)
-  role         String    @default("CUSTOMER") @db.VarChar(20)
-  isActive     Boolean   @default(true)
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime
-  order        order[]
-  session      session[]
-  review       review[]
+  id            Int       @id @default(autoincrement())
+  name          String    @db.VarChar(100)
+  email         String    @unique @db.VarChar(254)
+  passwordHash  String    @db.VarChar(255)
+  role          String    @default("CUSTOMER") @db.VarChar(20)
+  isActive      Boolean   @default(true)
+  
+  // New profile fields
+  phone         String?   @db.VarChar(20)
+  address       String?   @db.VarChar(500)
+  city          String?   @db.VarChar(100)
+  state         String?   @db.VarChar(100)
+  postalCode    String?   @db.VarChar(20)
+  country       String?   @db.VarChar(100) @default("Nepal")
+  profileImageUrl String? @db.VarChar(500)
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  order         order[]
+  session       session[]
+  review        review[]
+  supportTickets supportTicket[]
+  supportMessages supportMessage[]
 
   @@index([isActive], map: "User_isActive_idx")
   @@index([role], map: "User_role_idx")
@@ -199,4 +214,44 @@ model heroBanner {
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model supportTicket {
+  id          Int      @id @default(autoincrement())
+  ticketId    String   @unique @db.VarChar(20)
+  userId      Int
+  user        user     @relation(fields: [userId], references: [id], onDelete: Cascade, map: "SupportTicket_userId_fkey")
+  subject     String   @db.VarChar(200)
+  category    String   @db.VarChar(50)
+  status      String   @default("OPEN") @db.VarChar(30)
+  productId   Int?
+  product     product? @relation(fields: [productId], references: [id], onDelete: SetNull, map: "SupportTicket_productId_fkey")
+  orderId     Int?
+  order       order?   @relation(fields: [orderId], references: [id], onDelete: SetNull, map: "SupportTicket_orderId_fkey")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  closedAt    DateTime?
+  messages    supportMessage[]
+
+  @@index([userId], map: "SupportTicket_userId_idx")
+  @@index([status], map: "SupportTicket_status_idx")
+  @@index([productId], map: "SupportTicket_productId_idx")
+  @@index([orderId], map: "SupportTicket_orderId_idx")
+  @@index([createdAt], map: "SupportTicket_createdAt_idx")
+}
+
+model supportMessage {
+  id          Int            @id @default(autoincrement())
+  ticketId    Int
+  ticket      supportTicket  @relation(fields: [ticketId], references: [id], onDelete: Cascade, map: "SupportMessage_ticketId_fkey")
+  userId      Int
+  user        user           @relation(fields: [userId], references: [id], onDelete: Cascade, map: "SupportMessage_userId_fkey")
+  message     String         @db.Text
+  isAdmin     Boolean        @default(false)
+  isRead      Boolean        @default(false)
+  createdAt   DateTime       @default(now())
+
+  @@index([ticketId], map: "SupportMessage_ticketId_idx")
+  @@index([userId], map: "SupportMessage_userId_idx")
+  @@index([createdAt], map: "SupportMessage_createdAt_idx")
 }

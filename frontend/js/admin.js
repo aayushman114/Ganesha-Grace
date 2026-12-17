@@ -2787,6 +2787,453 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // ============================================
+    // CUSTOMER SUPPORT
+    // ============================================
+
+    // DOM elements for support section
+    const supportTableBody = document.getElementById("support-table-body");
+    const supportSearchInput = document.getElementById("support-search");
+    const supportStatusFilter = document.getElementById("support-status-filter");
+    const supportCategoryFilter = document.getElementById("support-category-filter");
+    const supportPeriodFilter = document.getElementById("support-period");
+    const supportRefreshButton = document.getElementById("refresh-support");
+    const supportPreviousButton = document.getElementById("support-previous-page");
+    const supportNextButton = document.getElementById("support-next-page");
+    const supportPaginationInfo = document.getElementById("support-pagination-info");
+    const supportNavLink = document.querySelector('.admin-nav a[href="#support"]');
+
+    let supportCurrentPage = 1;
+    let supportTotalPages = 1;
+    let supportSearchQuery = "";
+    let supportStatusQuery = "";
+    let supportCategoryQuery = "";
+    let supportPeriodQuery = supportPeriodFilter ? supportPeriodFilter.value : "";
+    let allSupportTickets = [];
+    let currentOpenTicketId = null;
+    let supportPollTimer = null;
+
+    function updateSupportNavBadge() {
+        if (!supportNavLink) return;
+        const totalUnread = allSupportTickets.reduce((sum, t) => sum + (t.unreadCount || 0), 0);
+        supportNavLink.textContent = totalUnread > 0 ? `Support (${totalUnread})` : "Support";
+    }
+
+    // Load support tickets
+    async function loadSupportTickets(silent = false) {
+        if (!silent) {
+            supportTableBody.replaceChildren(createLoadingRow(7, "Loading support tickets..."));
+        }
+
+        try {
+            const params = new URLSearchParams({
+                page: supportCurrentPage,
+                limit: 20
+            });
+            if (supportSearchQuery) params.append("search", supportSearchQuery);
+            if (supportStatusQuery) params.append("status", supportStatusQuery);
+            if (supportCategoryQuery) params.append("category", supportCategoryQuery);
+            if (supportPeriodQuery) params.append("period", supportPeriodQuery);
+
+            const response = await fetch(`${API_BASE_URL}/admin/support/tickets?${params}`, {
+                credentials: "include"
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Unable to load support tickets.");
+            }
+
+            allSupportTickets = result.data || [];
+            supportTotalPages = result.pagination?.totalPages || 1;
+
+            renderSupportTickets();
+            updateSupportPagination();
+            updateSupportNavBadge();
+
+        } catch (error) {
+            console.error("Support tickets load error:", error);
+            if (!silent) {
+                supportTableBody.replaceChildren(createErrorRow(7, error.message));
+            }
+        }
+    }
+
+    // Render support tickets
+    function renderSupportTickets() {
+        supportTableBody.replaceChildren();
+
+        if (!allSupportTickets.length) {
+            supportTableBody.appendChild(createErrorRow(7, "No support tickets found."));
+            return;
+        }
+
+        allSupportTickets.forEach(ticket => {
+            const row = document.createElement("tr");
+            if (ticket.unreadCount > 0) {
+                row.className = "support-row-unread";
+            }
+
+            // Status badge
+            const statusBadge = document.createElement("span");
+            statusBadge.className = `status-badge ${getStatusBadgeClass(ticket.status)}`;
+            statusBadge.textContent = ticket.status.replace('_', ' ');
+
+            // Subject cell with optional unread badge
+            const subjectCell = document.createElement("td");
+            subjectCell.appendChild(document.createTextNode(ticket.subject));
+            if (ticket.unreadCount > 0) {
+                const unreadBadge = document.createElement("span");
+                unreadBadge.className = "unread-badge";
+                unreadBadge.textContent = `${ticket.unreadCount} new`;
+                subjectCell.appendChild(unreadBadge);
+            }
+
+            // Category label
+            const categoryLabel = document.createElement("span");
+            categoryLabel.textContent = getSupportCategoryLabel(ticket.category);
+
+            const statusCell = document.createElement("td");
+            statusCell.appendChild(statusBadge);
+
+            const categoryCell = document.createElement("td");
+            categoryCell.appendChild(categoryLabel);
+
+            row.appendChild(createElement("td", ticket.ticketId));
+            row.appendChild(subjectCell);
+            row.appendChild(createElement("td", `${ticket.user?.name || '—'} (${ticket.user?.email || '—'})`));
+            row.appendChild(categoryCell);
+            row.appendChild(statusCell);
+            row.appendChild(createElement("td", formatDate(ticket.createdAt)));
+
+            // Action button
+            const actionCell = document.createElement("td");
+            const viewBtn = document.createElement("button");
+            viewBtn.type = "button";
+            viewBtn.className = "admin-action-btn admin-action-btn-view";
+            viewBtn.textContent = "View";
+            viewBtn.addEventListener("click", () => openSupportTicketModal(ticket.ticketId));
+            actionCell.appendChild(viewBtn);
+            row.appendChild(actionCell);
+
+            supportTableBody.appendChild(row);
+        });
+    }
+
+    // Open support ticket detail modal
+    async function openSupportTicketModal(ticketId, silent = false) {
+        try {
+            const response = await fetch(`${API_BASE_URL}/admin/support/tickets/${encodeURIComponent(ticketId)}`, {
+                credentials: "include"
+            });
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Unable to load ticket.");
+            }
+
+            const ticket = result.data;
+            const listed = allSupportTickets.find(t => t.ticketId === ticketId);
+            if (listed && listed.unreadCount > 0) {
+                listed.unreadCount = 0;
+                renderSupportTickets();
+                updateSupportNavBadge();
+            }
+
+            showSupportTicketDialog(ticket, silent);
+
+        } catch (error) {
+            console.error("Support ticket detail error:", error);
+            if (!silent) {
+                Dialog.show({ type: 'error', title: 'Error', message: error.message });
+            }
+        }
+    }
+
+    // Show support ticket dialog
+    function showSupportTicketDialog(ticket, preserveInput = false) {
+        // Create modal if not exists
+        let modal = document.getElementById("support-ticket-modal");
+        if (!modal) {
+            modal = createSupportTicketModal();
+            document.body.appendChild(modal);
+        }
+
+        const messagesContainer = modal.querySelector("#support-modal-messages");
+        const replyForm = modal.querySelector("#support-modal-reply-form");
+        const replyTextarea = modal.querySelector("#support-modal-reply");
+        const statusBadge = modal.querySelector("#support-modal-status");
+        const statusSelect = modal.querySelector("#support-modal-status-select");
+
+        const prevMessageCount = messagesContainer.children.length;
+        const wasOpenForSameTicket = !modal.hidden && currentOpenTicketId === ticket.ticketId;
+        currentOpenTicketId = ticket.ticketId;
+
+        // Update ticket info
+        modal.querySelector("#support-modal-ticket-id").textContent = ticket.ticketId;
+        modal.querySelector("#support-modal-subject").textContent = ticket.subject;
+        modal.querySelector("#support-modal-category").textContent = getSupportCategoryLabel(ticket.category);
+        modal.querySelector("#support-modal-customer").textContent = `${ticket.user?.name || '—'} (${ticket.user?.email || '—'})`;
+        modal.querySelector("#support-modal-date").textContent = formatDate(ticket.createdAt);
+        modal.querySelector("#support-modal-product").textContent = ticket.product?.name || '—';
+        modal.querySelector("#support-modal-order").textContent = ticket.order?.orderNumber || '—';
+
+        // Status
+        statusBadge.className = `status-badge ${getStatusBadgeClass(ticket.status)}`;
+        statusBadge.textContent = ticket.status.replace('_', ' ');
+        statusSelect.value = ticket.status;
+
+        // Render messages
+        messagesContainer.innerHTML = ticket.messages.map(msg => `
+            <div class="support-message ${msg.isAdmin ? 'admin' : 'customer'}">
+                <div class="support-message-header">
+                    <span class="support-message-sender">${msg.isAdmin ? 'Support Team' : escapeHtml(ticket.user?.name || 'Customer')}</span>
+                    <time class="support-message-time" datetime="${msg.createdAt}">${formatDate(msg.createdAt)}</time>
+                </div>
+                <div class="support-message-content">${escapeHtml(msg.message).replace(/\n/g, '<br>')}</div>
+            </div>
+        `).join('');
+
+        if (!wasOpenForSameTicket || ticket.messages.length !== prevMessageCount) {
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // Handle status change
+        const newStatusHandler = async (e) => {
+            e.preventDefault();
+            const newStatus = statusSelect.value;
+            if (newStatus === ticket.status) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/support/tickets/${encodeURIComponent(ticket.ticketId)}/status`, {
+                    method: "PATCH",
+                    credentials: "include",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                const result = await response.json();
+                if (!response.ok || !result.success) throw new Error(result.message);
+                statusBadge.className = `status-badge ${getStatusBadgeClass(newStatus)}`;
+                statusBadge.textContent = newStatus.replace('_', ' ');
+                ticket.status = newStatus;
+                loadSupportTickets(true);
+                Dialog.toast("Status updated.", 'success');
+            } catch (error) {
+                statusSelect.value = ticket.status;
+                Dialog.show({ type: 'error', title: 'Error', message: error.message });
+            }
+        };
+        statusSelect.onchange = newStatusHandler;
+
+        // Handle reply
+        const replyHandler = async (e) => {
+            e.preventDefault();
+            const message = replyTextarea.value.trim();
+            if (!message) return;
+
+            const submitBtn = replyForm.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Sending...";
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/support/tickets/${encodeURIComponent(ticket.ticketId)}/messages`, {
+                    method: "POST",
+                    credentials: "include",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message })
+                });
+                const result = await response.json();
+                if (!response.ok || !result.success) throw new Error(result.message);
+
+                // Add message to UI
+                const newMsg = document.createElement("div");
+                newMsg.className = "support-message admin";
+                newMsg.innerHTML = `
+                    <div class="support-message-header">
+                        <span class="support-message-sender">Support Team</span>
+                        <time class="support-message-time">${formatDate(new Date().toISOString())}</time>
+                    </div>
+                    <div class="support-message-content">${escapeHtml(message).replace(/\n/g, '<br>')}</div>
+                `;
+                messagesContainer.appendChild(newMsg);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                replyTextarea.value = "";
+                loadSupportTickets(true);
+                Dialog.toast("Reply sent.", 'success');
+            } catch (error) {
+                Dialog.show({ type: 'error', title: 'Error', message: error.message });
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Send Reply";
+            }
+        };
+        replyForm.onsubmit = replyHandler;
+
+        // Show modal
+        if (modal.hidden) {
+            modal.hidden = false;
+            if (!preserveInput) replyTextarea.value = "";
+            replyTextarea.focus();
+        }
+    }
+
+    // Create support ticket modal
+    function createSupportTicketModal() {
+        const modal = document.createElement("div");
+        modal.id = "support-ticket-modal";
+        modal.className = "order-modal";
+        modal.hidden = true;
+        modal.innerHTML = `
+            <div class="order-modal-overlay" id="close-support-modal-overlay"></div>
+            <section class="order-modal-content" role="dialog" aria-modal="true" aria-labelledby="support-modal-title">
+                <div class="order-modal-header">
+                    <div>
+                        <p class="admin-eyebrow">SUPPORT TICKET</p>
+                        <h2 id="support-modal-title"><span id="support-modal-ticket-id"></span> - <span id="support-modal-subject"></span></h2>
+                    </div>
+                    <button type="button" id="close-support-modal" class="order-modal-close" aria-label="Close">&times;</button>
+                </div>
+                <div class="support-modal-body">
+                    <div class="support-meta-grid">
+                        <div class="support-meta-item">
+                            <label>Category</label>
+                            <span id="support-modal-category"></span>
+                        </div>
+                        <div class="support-meta-item">
+                            <label>Customer</label>
+                            <span id="support-modal-customer"></span>
+                        </div>
+                        <div class="support-meta-item">
+                            <label>Created</label>
+                            <span id="support-modal-date"></span>
+                        </div>
+                        <div class="support-meta-item">
+                            <label>Status</label>
+                            <span id="support-modal-status" class="status-badge"></span>
+                        </div>
+                        <div class="support-meta-item">
+                            <label>Product</label>
+                            <span id="support-modal-product"></span>
+                        </div>
+                        <div class="support-meta-item">
+                            <label>Order</label>
+                            <span id="support-modal-order"></span>
+                        </div>
+                    </div>
+
+                    <div class="support-status-update">
+                        <label for="support-modal-status-select">Update Status</label>
+                        <select id="support-modal-status-select">
+                            <option value="OPEN">Open</option>
+                            <option value="IN_PROGRESS">In Progress</option>
+                            <option value="RESOLVED">Resolved</option>
+                            <option value="CLOSED">Closed</option>
+                        </select>
+                    </div>
+
+                    <h3>Conversation</h3>
+                    <div id="support-modal-messages" class="support-messages-list"></div>
+
+                    <h3>Reply</h3>
+                    <form id="support-modal-reply-form">
+                        <textarea id="support-modal-reply" rows="3" placeholder="Type your reply..." required></textarea>
+                        <button type="submit" class="admin-refresh-button">Send Reply</button>
+                    </form>
+                </div>
+            </section>
+        `;
+
+        // Close handlers
+        const closeSupportModal = () => {
+            modal.hidden = true;
+            currentOpenTicketId = null;
+        };
+        modal.querySelector("#close-support-modal").addEventListener("click", closeSupportModal);
+        modal.querySelector("#close-support-modal-overlay").addEventListener("click", closeSupportModal);
+
+        return modal;
+    }
+
+    // Update pagination UI
+    function updateSupportPagination() {
+        supportPaginationInfo.textContent = `Page ${supportCurrentPage} of ${supportTotalPages || 1}`;
+        supportPreviousButton.disabled = supportCurrentPage <= 1;
+        supportNextButton.disabled = supportCurrentPage >= supportTotalPages;
+    }
+
+    // Support category label helper
+    function getSupportCategoryLabel(category) {
+        const labels = {
+            'PRODUCT_COMPLAINT': 'Product Complaint',
+            'PRODUCT_FEEDBACK': 'Product Feedback',
+            'ORDER_ISSUE': 'Order Issue',
+            'GENERAL_QUERY': 'General Query'
+        };
+        return labels[category] || category;
+    }
+
+    // Support status badge class helper
+    function getStatusBadgeClass(status) {
+        const classes = {
+            'OPEN': 'status-open',
+            'IN_PROGRESS': 'status-in-progress',
+            'RESOLVED': 'status-resolved',
+            'CLOSED': 'status-closed'
+        };
+        return classes[status] || 'status-open';
+    }
+
+    // Search and filter handlers
+    let supportSearchDebounce;
+    supportSearchInput.addEventListener("input", () => {
+        clearTimeout(supportSearchDebounce);
+        supportSearchDebounce = setTimeout(() => {
+            supportSearchQuery = supportSearchInput.value.trim();
+            supportCurrentPage = 1;
+            loadSupportTickets();
+        }, 300);
+    });
+
+    supportStatusFilter.addEventListener("change", () => {
+        supportStatusQuery = supportStatusFilter.value;
+        supportCurrentPage = 1;
+        loadSupportTickets();
+    });
+
+    supportCategoryFilter.addEventListener("change", () => {
+        supportCategoryQuery = supportCategoryFilter.value;
+        supportCurrentPage = 1;
+        loadSupportTickets();
+    });
+
+    supportPeriodFilter?.addEventListener("change", () => {
+        supportPeriodQuery = supportPeriodFilter.value;
+        supportCurrentPage = 1;
+        loadSupportTickets();
+    });
+
+    // Pagination handlers
+    supportPreviousButton.addEventListener("click", () => {
+        if (supportCurrentPage > 1) {
+            supportCurrentPage--;
+            loadSupportTickets();
+        }
+    });
+
+    supportNextButton.addEventListener("click", () => {
+        if (supportCurrentPage < supportTotalPages) {
+            supportCurrentPage++;
+            loadSupportTickets();
+        }
+    });
+
+    // Refresh button
+    supportRefreshButton.addEventListener("click", () => {
+        supportCurrentPage = 1;
+        loadSupportTickets();
+    });
+
+    // ============================================
     // UPDATE SECTIONS OBJECT AND SHOWSECTION
     // ============================================
 
@@ -2799,7 +3246,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         customers: document.getElementById("customers"),
         "categories-brands": document.getElementById("categories-brands"),
         shops: document.getElementById("shops"),
-        "mini-categories": document.getElementById("mini-categories")
+        "mini-categories": document.getElementById("mini-categories"),
+        support: document.getElementById("support")
     };
 
     function showSection(sectionId) {
@@ -2828,6 +3276,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             loadShops();
         } else if (sectionId === "mini-categories") {
             loadMiniCategories();
+        } else if (sectionId === "support") {
+            loadSupportTickets();
         }
     }
 
@@ -2893,8 +3343,26 @@ document.addEventListener("DOMContentLoaded", async () => {
             loadBrands()
         ]);
 
-        // Load initial analytics for dashboard
-        await loadDashboardAnalytics();
+        // Load initial analytics for dashboard & support unread indicator
+        await Promise.all([
+            loadDashboardAnalytics(),
+            loadSupportTickets(true)
+        ]);
+
+        // Poll support tickets and active ticket conversation every 10 seconds
+        if (!supportPollTimer) {
+            supportPollTimer = setInterval(() => {
+                if (document.hidden) return;
+                const supportSectionVisible = sections.support && !sections.support.hidden;
+                const supportModal = document.getElementById("support-ticket-modal");
+                if (supportModal && !supportModal.hidden && currentOpenTicketId) {
+                    openSupportTicketModal(currentOpenTicketId, true);
+                }
+                if (supportSectionVisible) {
+                    loadSupportTickets(true);
+                }
+            }, 10000);
+        }
 
         // Period selector handler
         const periodSelect = document.getElementById("analytics-period");

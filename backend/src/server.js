@@ -136,9 +136,9 @@ app.get("/api/products", async (req, res) => {
 
         if (search) {
             where.OR = [
-                { name: { contains: search, mode: "insensitive" } },
-                { description: { contains: search, mode: "insensitive" } },
-                { brand: { name: { contains: search, mode: "insensitive" } } }
+                { name: { contains: search } },
+                { description: { contains: search } },
+                { brand: { name: { contains: search } } }
             ];
         }
 
@@ -545,29 +545,41 @@ app.get("/api/shops/:slug/categories", async (req, res) => {
             },
             orderBy: { sortOrder: "asc" },
             include: {
+                _count: { select: { product: true } },
                 other_category: { // Subcategories (self-referencing relation)
                     where: { isActive: true },
                     orderBy: { sortOrder: "asc" },
                     include: {
+                        _count: { select: { product: true } },
                         other_category: { // Level 3 subcategories
                             where: { isActive: true },
                             orderBy: { sortOrder: "asc" },
                             include: {
+                                _count: { select: { product: true } },
                                 miniCategory: {
                                     where: { isActive: true },
-                                    orderBy: { sortOrder: "asc" }
+                                    orderBy: { sortOrder: "asc" },
+                                    include: {
+                                        _count: { select: { product: true } }
+                                    }
                                 }
                             }
                         },
                         miniCategory: {
                             where: { isActive: true },
-                            orderBy: { sortOrder: "asc" }
+                            orderBy: { sortOrder: "asc" },
+                            include: {
+                                _count: { select: { product: true } }
+                            }
                         }
                     }
                 },
                 miniCategory: {
                     where: { isActive: true },
-                    orderBy: { sortOrder: "asc" }
+                    orderBy: { sortOrder: "asc" },
+                    include: {
+                        _count: { select: { product: true } }
+                    }
                 }
             }
         });
@@ -719,8 +731,8 @@ app.get("/api/mini-categories/:id/products", async (req, res) => {
             ...(minRating !== undefined && { averageRating: { gte: minRating } }),
             ...(search && {
                 OR: [
-                    { name: { contains: search, mode: "insensitive" } },
-                    { description: { contains: search, mode: "insensitive" } }
+                    { name: { contains: search } },
+                    { description: { contains: search } }
                 ]
             })
         };
@@ -3282,14 +3294,661 @@ app.delete("/api/admin/mini-categories/:id", async (req, res) => {
 });
 
 // ============================================
-// START SERVER
+// CUSTOMER SUPPORT - SUPPORT TICKETS
 // ============================================
 
-const server = app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Ganesh Grace API running at http://localhost:${PORT}`);
+// POST /api/support/tickets - Create a new support ticket (customer)
+app.post("/api/support/tickets", async (req, res) => {
+    try {
+        const sessionToken = req.cookies?.gg_session;
+        if (!sessionToken) {
+            return res.status(401).json({ success: false, message: "Please log in to submit a ticket." });
+        }
+
+        const tokenHash = createHash("sha256").update(sessionToken).digest("hex");
+        const session = await prisma.session.findUnique({
+            where: { tokenHash },
+            include: { user: true }
+        });
+
+        if (!session || session.expiresAt <= new Date() || !session.user.isActive) {
+            return res.status(401).json({ success: false, message: "Your session is invalid or expired. Please log in again." });
+        }
+
+        if (session.user.role !== "CUSTOMER") {
+            return res.status(403).json({ success: false, message: "Only customers can submit support tickets." });
+        }
+
+        const { subject, category, message, productId, orderId } = req.body || {};
+
+        if (!subject || !category || !message || !subject.trim() || !message.trim()) {
+            return res.status(400).json({ success: false, message: "Subject, category, and message are required." });
+        }
+
+        if (subject.trim().length > 200) {
+            return res.status(400).json({ success: false, message: "Subject must not exceed 200 characters." });
+        }
+
+        if (message.trim().length > 5000) {
+            return res.status(400).json({ success: false, message: "Message must not exceed 5000 characters." });
+        }
+
+        // Validate category
+        const validCategories = ["PRODUCT_COMPLAINT", "PRODUCT_FEEDBACK", "ORDER_ISSUE", "GENERAL_QUERY"];
+        if (!validCategories.includes(category)) {
+            return res.status(400).json({ success: false, message: "Invalid category." });
+        }
+
+        // Validate productId if provided
+        if (productId) {
+            const product = await prisma.product.findUnique({ where: { id: Number(productId) }, select: { id: true } });
+            if (!product) {
+                return res.status(400).json({ success: false, message: "Invalid product." });
+            }
+        }
+
+        // Validate orderId if provided - must belong to the user
+        if (orderId) {
+            const order = await prisma.order.findFirst({ where: { id: Number(orderId), userId: session.user.id }, select: { id: true } });
+            if (!order) {
+                return res.status(400).json({ success: false, message: "Invalid order." });
+            }
+        }
+
+        // Generate unique ticket ID
+        const ticketId = "GG-" + Date.now().toString(36).toUpperCase() + "-" + randomBytes(4).toString("hex").toUpperCase();
+
+        const ticket = await prisma.supportTicket.create({
+            data: {
+                ticketId,
+                userId: session.user.id,
+                subject: subject.trim(),
+                category,
+                productId: productId ? Number(productId) : null,
+                orderId: orderId ? Number(orderId) : null,
+                messages: {
+                    create: {
+                        userId: session.user.id,
+                        message: message.trim(),
+                        isAdmin: false,
+                        isRead: false
+                    }
+                }
+            },
+            include: {
+                messages: true,
+                product: { select: { id: true, name: true } },
+                order: { select: { id: true, orderNumber: true } }
+            }
+        });
+
+        return res.status(201).json({
+            success: true,
+            message: "Support ticket created successfully.",
+            data: {
+                id: ticket.id,
+                ticketId: ticket.ticketId,
+                subject: ticket.subject,
+                category: ticket.category,
+                status: ticket.status,
+                productId: ticket.productId,
+                product: ticket.product,
+                orderId: ticket.orderId,
+                order: ticket.order,
+                createdAt: ticket.createdAt,
+                messages: ticket.messages.map(m => ({
+                    id: m.id,
+                    message: m.message,
+                    isAdmin: m.isAdmin,
+                    createdAt: m.createdAt
+                }))
+            }
+        });
+
+    } catch (error) {
+        console.error("Create support ticket error:", error);
+        return res.status(500).json({ success: false, message: "Unable to create support ticket." });
+    }
 });
 
-// GET /api/orders/:orderNumber
+// GET /api/support/tickets - List customer's tickets
+app.get("/api/support/tickets", async (req, res) => {
+    try {
+        const sessionToken = req.cookies?.gg_session;
+        if (!sessionToken) {
+            return res.status(401).json({ success: false, message: "Please log in." });
+        }
+
+        const tokenHash = createHash("sha256").update(sessionToken).digest("hex");
+        const session = await prisma.session.findUnique({
+            where: { tokenHash },
+            include: { user: true }
+        });
+
+        if (!session || session.expiresAt <= new Date() || !session.user.isActive) {
+            return res.status(401).json({ success: false, message: "Your session is invalid or expired. Please log in again." });
+        }
+
+        if (session.user.role !== "CUSTOMER") {
+            return res.status(403).json({ success: false, message: "Customer access required." });
+        }
+
+        const tickets = await prisma.supportTicket.findMany({
+            where: { userId: session.user.id },
+            orderBy: { updatedAt: "desc" },
+            include: {
+                product: { select: { id: true, name: true } },
+                order: { select: { id: true, orderNumber: true } },
+                messages: { take: 1, orderBy: { createdAt: "desc" } }
+            }
+        });
+
+        const ticketIds = tickets.map(t => t.id);
+        const unreadGroups = ticketIds.length > 0
+            ? await prisma.supportMessage.groupBy({
+                by: ["ticketId"],
+                where: { ticketId: { in: ticketIds }, isAdmin: true, isRead: false },
+                _count: { id: true }
+            })
+            : [];
+        const unreadMap = new Map(unreadGroups.map(g => [g.ticketId, g._count.id]));
+
+        return res.status(200).json({
+            success: true,
+            data: tickets.map(t => ({
+                id: t.id,
+                ticketId: t.ticketId,
+                subject: t.subject,
+                category: t.category,
+                status: t.status,
+                productId: t.productId,
+                product: t.product,
+                orderId: t.orderId,
+                order: t.order,
+                createdAt: t.createdAt,
+                updatedAt: t.updatedAt,
+                lastMessage: t.messages[0] ? {
+                    message: t.messages[0].message,
+                    isAdmin: t.messages[0].isAdmin,
+                    createdAt: t.messages[0].createdAt
+                } : null,
+                unreadCount: unreadMap.get(t.id) || 0
+            }))
+        });
+
+    } catch (error) {
+        console.error("List support tickets error:", error);
+        return res.status(500).json({ success: false, message: "Unable to load tickets." });
+    }
+});
+
+// GET /api/support/tickets/:ticketId - Get ticket with messages (customer)
+app.get("/api/support/tickets/:ticketId", async (req, res) => {
+    try {
+        const sessionToken = req.cookies?.gg_session;
+        if (!sessionToken) {
+            return res.status(401).json({ success: false, message: "Please log in." });
+        }
+
+        const tokenHash = createHash("sha256").update(sessionToken).digest("hex");
+        const session = await prisma.session.findUnique({
+            where: { tokenHash },
+            include: { user: true }
+        });
+
+        if (!session || session.expiresAt <= new Date() || !session.user.isActive) {
+            return res.status(401).json({ success: false, message: "Your session is invalid or expired. Please log in again." });
+        }
+
+        if (session.user.role !== "CUSTOMER") {
+            return res.status(403).json({ success: false, message: "Customer access required." });
+        }
+
+        const ticket = await prisma.supportTicket.findFirst({
+            where: { ticketId: req.params.ticketId, userId: session.user.id },
+            include: {
+                product: { select: { id: true, name: true } },
+                order: { select: { id: true, orderNumber: true } },
+                messages: { orderBy: { createdAt: "asc" } }
+            }
+        });
+
+        if (!ticket) {
+            return res.status(404).json({ success: false, message: "Ticket not found." });
+        }
+
+        // Mark admin replies as read by the customer
+        await prisma.supportMessage.updateMany({
+            where: { ticketId: ticket.id, isAdmin: true, isRead: false },
+            data: { isRead: true }
+        });
+
+        return res.status(200).json({
+            success: true,
+            data: {
+                id: ticket.id,
+                ticketId: ticket.ticketId,
+                subject: ticket.subject,
+                category: ticket.category,
+                status: ticket.status,
+                productId: ticket.productId,
+                product: ticket.product,
+                orderId: ticket.orderId,
+                order: ticket.order,
+                createdAt: ticket.createdAt,
+                updatedAt: ticket.updatedAt,
+                closedAt: ticket.closedAt,
+                messages: ticket.messages.map(m => ({
+                    id: m.id,
+                    message: m.message,
+                    isAdmin: m.isAdmin,
+                    isRead: m.isRead,
+                    createdAt: m.createdAt
+                }))
+            }
+        });
+
+    } catch (error) {
+        console.error("Get support ticket error:", error);
+        return res.status(500).json({ success: false, message: "Unable to load ticket." });
+    }
+});
+
+// POST /api/support/tickets/:ticketId/messages - Add message to ticket (customer)
+app.post("/api/support/tickets/:ticketId/messages", async (req, res) => {
+    try {
+        const sessionToken = req.cookies?.gg_session;
+        if (!sessionToken) {
+            return res.status(401).json({ success: false, message: "Please log in." });
+        }
+
+        const tokenHash = createHash("sha256").update(sessionToken).digest("hex");
+        const session = await prisma.session.findUnique({
+            where: { tokenHash },
+            include: { user: true }
+        });
+
+        if (!session || session.expiresAt <= new Date() || !session.user.isActive) {
+            return res.status(401).json({ success: false, message: "Your session is invalid or expired. Please log in again." });
+        }
+
+        if (session.user.role !== "CUSTOMER") {
+            return res.status(403).json({ success: false, message: "Customer access required." });
+        }
+
+        const { message } = req.body || {};
+        if (!message || typeof message !== "string" || !message.trim()) {
+            return res.status(400).json({ success: false, message: "Message is required." });
+        }
+        if (message.trim().length > 5000) {
+            return res.status(400).json({ success: false, message: "Message must not exceed 5000 characters." });
+        }
+
+        const ticket = await prisma.supportTicket.findFirst({
+            where: { ticketId: req.params.ticketId, userId: session.user.id }
+        });
+
+        if (!ticket) {
+            return res.status(404).json({ success: false, message: "Ticket not found." });
+        }
+
+        // Mark admin replies as read by the customer
+        await prisma.supportMessage.updateMany({
+            where: { ticketId: ticket.id, isAdmin: true, isRead: false },
+            data: { isRead: true }
+        });
+
+        if (ticket.status === "CLOSED") {
+            return res.status(400).json({ success: false, message: "Cannot add messages to a closed ticket." });
+        }
+
+        const newMessage = await prisma.supportMessage.create({
+            data: {
+                ticketId: ticket.id,
+                userId: session.user.id,
+                message: message.trim(),
+                isAdmin: false,
+                isRead: false
+            }
+        });
+
+        await prisma.supportTicket.update({
+            where: { id: ticket.id },
+            data: { updatedAt: new Date() }
+        });
+
+        return res.status(201).json({
+            success: true,
+            message: "Message sent.",
+            data: {
+                id: newMessage.id,
+                message: newMessage.message,
+                isAdmin: newMessage.isAdmin,
+                createdAt: newMessage.createdAt
+            }
+        });
+
+    } catch (error) {
+        console.error("Add support message error:", error);
+        return res.status(500).json({ success: false, message: "Unable to send message." });
+    }
+});
+
+// ============================================
+// ADMIN - CUSTOMER SUPPORT
+// ============================================
+
+// GET /api/admin/support/tickets - List all tickets (admin)
+app.get("/api/admin/support/tickets", async (req, res) => {
+    try {
+        const sessionToken = req.cookies?.gg_admin_session;
+        if (!sessionToken) {
+            return res.status(401).json({ success: false, message: "Please log in." });
+        }
+
+        const tokenHash = createHash("sha256").update(sessionToken).digest("hex");
+        const session = await prisma.session.findUnique({
+            where: { tokenHash },
+            include: { user: true }
+        });
+
+        if (!session || session.expiresAt <= new Date() || !session.user.isActive || session.user.role !== "ADMIN") {
+            return res.status(403).json({ success: false, message: "Administrator access required." });
+        }
+
+        const { status, category, search, period, page = 1, limit = 20 } = req.query;
+
+        const where = {};
+        if (status) where.status = status;
+        if (category) where.category = category;
+        if (period && ["day", "week", "month", "year"].includes(period)) {
+            Object.assign(where, buildDateFilter(period));
+        }
+        if (search) {
+            where.OR = [
+                { ticketId: { contains: search } },
+                { subject: { contains: search } },
+                { user: { name: { contains: search } } },
+                { user: { email: { contains: search } } }
+            ];
+        }
+
+        const [tickets, total] = await Promise.all([
+            prisma.supportTicket.findMany({
+                where,
+                orderBy: { updatedAt: "desc" },
+                skip: (Number(page) - 1) * Number(limit),
+                take: Number(limit),
+                include: {
+                    user: { select: { id: true, name: true, email: true } },
+                    product: { select: { id: true, name: true } },
+                    order: { select: { id: true, orderNumber: true } },
+                    messages: { take: 1, orderBy: { createdAt: "desc" } }
+                }
+            }),
+            prisma.supportTicket.count({ where })
+        ]);
+
+        const ticketIds = tickets.map(t => t.id);
+        const unreadGroups = ticketIds.length > 0
+            ? await prisma.supportMessage.groupBy({
+                by: ["ticketId"],
+                where: { ticketId: { in: ticketIds }, isAdmin: false, isRead: false },
+                _count: { id: true }
+            })
+            : [];
+        const unreadMap = new Map(unreadGroups.map(g => [g.ticketId, g._count.id]));
+
+        return res.status(200).json({
+            success: true,
+            data: tickets.map(t => ({
+                id: t.id,
+                ticketId: t.ticketId,
+                subject: t.subject,
+                category: t.category,
+                status: t.status,
+                user: t.user,
+                productId: t.productId,
+                product: t.product,
+                orderId: t.orderId,
+                order: t.order,
+                createdAt: t.createdAt,
+                updatedAt: t.updatedAt,
+                closedAt: t.closedAt,
+                lastMessage: t.messages[0] ? {
+                    message: t.messages[0].message,
+                    isAdmin: t.messages[0].isAdmin,
+                    createdAt: t.messages[0].createdAt
+                } : null,
+                unreadCount: unreadMap.get(t.id) || 0
+            })),
+            pagination: {
+                page: Number(page),
+                limit: Number(limit),
+                total,
+                totalPages: Math.ceil(total / Number(limit))
+            }
+        });
+
+    } catch (error) {
+        console.error("Admin list support tickets error:", error);
+        return res.status(500).json({ success: false, message: "Unable to load tickets." });
+    }
+});
+
+// GET /api/admin/support/tickets/:ticketId - Get ticket with messages (admin)
+app.get("/api/admin/support/tickets/:ticketId", async (req, res) => {
+    try {
+        const sessionToken = req.cookies?.gg_admin_session;
+        if (!sessionToken) {
+            return res.status(401).json({ success: false, message: "Please log in." });
+        }
+
+        const tokenHash = createHash("sha256").update(sessionToken).digest("hex");
+        const session = await prisma.session.findUnique({
+            where: { tokenHash },
+            include: { user: true }
+        });
+
+        if (!session || session.expiresAt <= new Date() || !session.user.isActive || session.user.role !== "ADMIN") {
+            return res.status(403).json({ success: false, message: "Administrator access required." });
+        }
+
+        const ticket = await prisma.supportTicket.findUnique({
+            where: { ticketId: req.params.ticketId },
+            include: {
+                user: { select: { id: true, name: true, email: true } },
+                product: { select: { id: true, name: true } },
+                order: { select: { id: true, orderNumber: true } },
+                messages: { orderBy: { createdAt: "asc" } }
+            }
+        });
+
+        if (!ticket) {
+            return res.status(404).json({ success: false, message: "Ticket not found." });
+        }
+
+        // Mark admin replies as read by the customer
+        await prisma.supportMessage.updateMany({
+            where: { ticketId: ticket.id, isAdmin: true, isRead: false },
+            data: { isRead: true }
+        });
+
+        // Mark customer messages as read by admin
+        await prisma.supportMessage.updateMany({
+            where: { ticketId: ticket.id, isAdmin: false, isRead: false },
+            data: { isRead: true }
+        });
+
+        return res.status(200).json({
+            success: true,
+            data: {
+                id: ticket.id,
+                ticketId: ticket.ticketId,
+                subject: ticket.subject,
+                category: ticket.category,
+                status: ticket.status,
+                user: ticket.user,
+                productId: ticket.productId,
+                product: ticket.product,
+                orderId: ticket.orderId,
+                order: ticket.order,
+                createdAt: ticket.createdAt,
+                updatedAt: ticket.updatedAt,
+                closedAt: ticket.closedAt,
+                messages: ticket.messages.map(m => ({
+                    id: m.id,
+                    userId: m.userId,
+                    message: m.message,
+                    isAdmin: m.isAdmin,
+                    isRead: m.isRead,
+                    createdAt: m.createdAt
+                }))
+            }
+        });
+
+    } catch (error) {
+        console.error("Admin get support ticket error:", error);
+        return res.status(500).json({ success: false, message: "Unable to load ticket." });
+    }
+});
+
+// POST /api/admin/support/tickets/:ticketId/messages - Admin reply
+app.post("/api/admin/support/tickets/:ticketId/messages", async (req, res) => {
+    try {
+        const sessionToken = req.cookies?.gg_admin_session;
+        if (!sessionToken) {
+            return res.status(401).json({ success: false, message: "Please log in." });
+        }
+
+        const tokenHash = createHash("sha256").update(sessionToken).digest("hex");
+        const session = await prisma.session.findUnique({
+            where: { tokenHash },
+            include: { user: true }
+        });
+
+        if (!session || session.expiresAt <= new Date() || !session.user.isActive || session.user.role !== "ADMIN") {
+            return res.status(403).json({ success: false, message: "Administrator access required." });
+        }
+
+        const { message } = req.body || {};
+        if (!message || typeof message !== "string" || !message.trim()) {
+            return res.status(400).json({ success: false, message: "Message is required." });
+        }
+        if (message.trim().length > 5000) {
+            return res.status(400).json({ success: false, message: "Message must not exceed 5000 characters." });
+        }
+
+        const ticket = await prisma.supportTicket.findUnique({
+            where: { ticketId: req.params.ticketId }
+        });
+
+        if (!ticket) {
+            return res.status(404).json({ success: false, message: "Ticket not found." });
+        }
+
+        // Mark admin replies as read by the customer
+        await prisma.supportMessage.updateMany({
+            where: { ticketId: ticket.id, isAdmin: true, isRead: false },
+            data: { isRead: true }
+        });
+
+        const newMessage = await prisma.supportMessage.create({
+            data: {
+                ticketId: ticket.id,
+                userId: session.user.id,
+                message: message.trim(),
+                isAdmin: true,
+                isRead: false // Customer hasn't read it yet
+            }
+        });
+
+        await prisma.supportTicket.update({
+            where: { id: ticket.id },
+            data: { updatedAt: new Date() }
+        });
+
+        return res.status(201).json({
+            success: true,
+            message: "Reply sent.",
+            data: {
+                id: newMessage.id,
+                message: newMessage.message,
+                isAdmin: newMessage.isAdmin,
+                createdAt: newMessage.createdAt
+            }
+        });
+
+    } catch (error) {
+        console.error("Admin reply error:", error);
+        return res.status(500).json({ success: false, message: "Unable to send reply." });
+    }
+});
+
+// PATCH /api/admin/support/tickets/:ticketId/status - Update ticket status (admin)
+app.patch("/api/admin/support/tickets/:ticketId/status", async (req, res) => {
+    try {
+        const sessionToken = req.cookies?.gg_admin_session;
+        if (!sessionToken) {
+            return res.status(401).json({ success: false, message: "Please log in." });
+        }
+
+        const tokenHash = createHash("sha256").update(sessionToken).digest("hex");
+        const session = await prisma.session.findUnique({
+            where: { tokenHash },
+            include: { user: true }
+        });
+
+        if (!session || session.expiresAt <= new Date() || !session.user.isActive || session.user.role !== "ADMIN") {
+            return res.status(403).json({ success: false, message: "Administrator access required." });
+        }
+
+        const { status } = req.body || {};
+        const validStatuses = ["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"];
+        if (!validStatuses.includes(status)) {
+            return res.status(400).json({ success: false, message: "Invalid status." });
+        }
+
+        const ticket = await prisma.supportTicket.findUnique({
+            where: { ticketId: req.params.ticketId }
+        });
+
+        if (!ticket) {
+            return res.status(404).json({ success: false, message: "Ticket not found." });
+        }
+
+        // Mark admin replies as read by the customer
+        await prisma.supportMessage.updateMany({
+            where: { ticketId: ticket.id, isAdmin: true, isRead: false },
+            data: { isRead: true }
+        });
+
+        const updateData = { status, updatedAt: new Date() };
+        if (status === "CLOSED") {
+            updateData.closedAt = new Date();
+        }
+
+        const updatedTicket = await prisma.supportTicket.update({
+            where: { id: ticket.id },
+            data: updateData
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Ticket status updated.",
+            data: { status: updatedTicket.status, closedAt: updatedTicket.closedAt }
+        });
+
+    } catch (error) {
+        console.error("Update ticket status error:", error);
+        return res.status(500).json({ success: false, message: "Unable to update ticket status." });
+    }
+});
+
+// ============================================
+// GET ORDER BY ORDER NUMBER
+// ============================================
+
 app.get("/api/orders/:orderNumber", async (req, res) => {
     try {
         // 1. Require a valid customer session.
@@ -4908,6 +5567,16 @@ const requestFingerprint = createHash("sha256")
         message: "Unable to place your order. Please try again."
     });
 }
+});
+
+// ============================================
+// 
+// ============================================
+// START SERVER
+// ============================================
+
+const server = app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Ganesh Grace API running at http://localhost:${PORT}`);
 });
 
 // ============================================

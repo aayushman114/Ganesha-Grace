@@ -214,6 +214,7 @@ function applyFiltersAndRender() {
 
 const categoryGrid = document.getElementById("category-grid");
 const brandGrid = document.getElementById("brand-grid");
+const shopsGrid = document.getElementById("shops-grid");
 
 // ============================================
 // FETCH & RENDER CATEGORIES
@@ -223,13 +224,16 @@ async function fetchCategories() {
     if (!categoryGrid) return;
 
     try {
-        const response = await fetch(`${API_BASE_URL}/categories`);
+        // Use new hierarchy API for the main shop
+        const response = await fetch(`${API_BASE_URL}/shops/ganesh-grace/categories`);
         const result = await response.json();
 
         if (!result.success || !Array.isArray(result.data)) {
             throw new Error("Invalid categories response");
         }
 
+        // Flatten hierarchy for display - show all top-level categories
+        // The new API returns nested structure, we'll use top-level for main grid
         renderCategories(result.data);
     } catch (error) {
         console.error("Unable to load categories:", error);
@@ -240,6 +244,18 @@ async function fetchCategories() {
 function renderCategories(categories) {
     categoryGrid.replaceChildren();
 
+    // Helper to count total products in a category tree (uses _count.product from API)
+    function countTotalProducts(cat) {
+        let total = cat._count?.product || 0;
+        if (cat.other_category && cat.other_category.length > 0) {
+            total += cat.other_category.reduce((sum, child) => sum + countTotalProducts(child), 0);
+        }
+        if (cat.miniCategory && cat.miniCategory.length > 0) {
+            total += cat.miniCategory.reduce((sum, child) => sum + (child._count?.product || 0), 0);
+        }
+        return total;
+    }
+
     categories.forEach(category => {
         const card = document.createElement("article");
         card.className = "category-card";
@@ -248,8 +264,9 @@ function renderCategories(categories) {
         const name = document.createElement("h3");
         name.textContent = category.name;
 
+        const totalProducts = countTotalProducts(category);
         const count = document.createElement("p");
-        count.textContent = `${category.productCount} product${category.productCount !== 1 ? "s" : ""}`;
+        count.textContent = `${totalProducts} product${totalProducts !== 1 ? "s" : ""}`;
 
         card.append(name, count);
         card.style.cursor = "pointer";
@@ -303,6 +320,67 @@ function renderBrands(brands) {
         });
 
         brandGrid.appendChild(card);
+    });
+}
+
+
+// ============================================
+// FETCH & RENDER SHOPS
+// ============================================
+
+async function fetchShops() {
+    if (!shopsGrid) return;
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/shops`);
+        const result = await response.json();
+
+        if (!result.success || !Array.isArray(result.data)) {
+            throw new Error("Invalid shops response");
+        }
+
+        renderShops(result.data);
+    } catch (error) {
+        console.error("Unable to load shops:", error);
+        shopsGrid.innerHTML = "<p>Could not load shops.</p>";
+    }
+}
+
+function renderShops(shops) {
+    shopsGrid.replaceChildren();
+
+    if (shops.length === 0) {
+        shopsGrid.innerHTML = "<p>No shops available.</p>";
+        return;
+    }
+
+    shops.forEach(shop => {
+        const card = document.createElement("a");
+        card.className = "shop-card";
+        card.href = `./shop.html?shop=${shop.slug}`;
+        card.setAttribute("aria-label", `Explore ${shop.name} (${shop._count?.category || 0} categories)`);
+
+        const categoryCount = shop._count?.category || 0;
+        const imageUrl = shop.imageUrl
+            ? `./images/shops/${shop.imageUrl.replace('/images/shops/', '')}`
+            : `./images/shop-${shop.slug}.jpg`;
+
+        card.innerHTML = `
+            <img
+                class="shop-image"
+                src="${imageUrl}"
+                alt="${shop.name}"
+                loading="lazy"
+                onerror="this.onerror=null; this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjgwIiBoZWlnaHQ9IjE2MCIgdmlld0JveD0iMCAwIDI4MCAxNjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyODAiIGhlaWdodD0iMTYwIiBmaWxsPSIjRjVGMEVCIi8+Cjx0ZXh0IHg9IjE0MCIgeT0iODAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iI0NDOTk3RiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSI+pICYIG5vIGltYWdlPC90ZXh0Pgo8L3N2Zz4='"
+            >
+            <h3 class="shop-name">${shop.name}</h3>
+            ${shop.description ? `<p class="shop-description">${shop.description}</p>` : ''}
+            <div class="shop-meta">
+                <span class="shop-category-count">${categoryCount} categor${categoryCount !== 1 ? 'ies' : 'y'}</span>
+            </div>
+        `;
+
+        shopsGrid.appendChild(card);
     });
 }
 
@@ -433,7 +511,7 @@ function getProductImage(product) {
         6: "Ponds.png"
     };
 
-    return imageNames[product.id] || "placeholder.jpg";
+    return imageNames[product.id] || "products/placeholder.jpg";
 }
 
 // ============================================
@@ -661,16 +739,17 @@ async function fetchCategoryShortcuts() {
     if (!categoryShortcutsTrack) return;
 
     try {
-        const response = await fetch(`${API_BASE_URL}/categories`);
+        // Use new hierarchy API for the main shop
+        const response = await fetch(`${API_BASE_URL}/shops/ganesh-grace/categories`);
         const result = await response.json();
 
         if (!result.success || !Array.isArray(result.data)) {
             throw new Error("Invalid categories response");
         }
 
-        // Only show top-level categories (no parent) for shortcuts
-        const topLevelCategories = result.data.filter(c => !c.parentId);
-        renderCategoryShortcuts(topLevelCategories);
+        // The new API returns top-level categories with nested children
+        // Use top-level categories for shortcuts
+        renderCategoryShortcuts(result.data);
     } catch (error) {
         console.error("Unable to load category shortcuts:", error);
         categoryShortcutsTrack.innerHTML = "<p>Could not load categories.</p>";
@@ -686,10 +765,10 @@ function renderCategoryShortcuts(categories) {
         card.href = `./shop.html?category=${category.slug}`;
         card.setAttribute("aria-label", `Shop ${category.name}`);
 
-        // Use category image if available, otherwise placeholder
-        const imageUrl = category.image
-            ? `./images/categories/${category.image}`
-            : `./images/category-${category.slug}.jpg`;
+        // Use category imageUrl if available, otherwise placeholder
+        const imageUrl = category.imageUrl
+            ? `.${category.imageUrl}`
+            : 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjRjVGMEVCIi8+Cjx0ZXh0IHg9IjUwIiB5PSI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEyIiBmaWxsPSIjQ0M5OTdGIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIj7igJkgbm8gaW1hZ2U8L3RleHQ+Cjwvc3ZnPg==';
 
         card.innerHTML = `
             <img
@@ -716,16 +795,16 @@ async function fetchFeaturedCategories() {
     if (!featuredCategoriesGrid) return;
 
     try {
-        const response = await fetch(`${API_BASE_URL}/categories`);
+        // Use new hierarchy API for the main shop
+        const response = await fetch(`${API_BASE_URL}/shops/ganesh-grace/categories`);
         const result = await response.json();
 
         if (!result.success || !Array.isArray(result.data)) {
             throw new Error("Invalid categories response");
         }
 
-        // Show categories with most products (top 5)
-        const sorted = [...result.data].sort((a, b) => b.productCount - a.productCount);
-        const featured = sorted.slice(0, 5);
+        // Use first 5 top-level categories from hierarchy
+        const featured = result.data.slice(0, 5);
         renderFeaturedCategories(featured);
     } catch (error) {
         console.error("Unable to load featured categories:", error);
@@ -742,9 +821,10 @@ function renderFeaturedCategories(categories) {
         card.href = `./shop.html?category=${category.slug}`;
         card.setAttribute("aria-label", `Shop ${category.name} (${category.productCount} products)`);
 
-        const imageUrl = category.image
-            ? `./images/categories/${category.image}`
-            : `./images/category-${category.slug}.jpg`;
+        // Use category imageUrl if available, otherwise placeholder
+        const imageUrl = category.imageUrl
+            ? `.${category.imageUrl}`
+            : 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjgwIiBoZWlnaHQ9IjgwIiBmaWxsPSIjRjVGMEVCIi8+Cjx0ZXh0IHg9IjQwIiB5PSI0MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEwIiBmaWxsPSIjQ0M5OTdGIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIj7igJkgbm8gaW1hZ2U8L3RleHQ+Cjwvc3ZnPg==';
 
         card.innerHTML = `
             <img
@@ -968,34 +1048,15 @@ async function fetchCategoryTree() {
     if (!categoryTree) return;
 
     try {
-        const response = await fetch(`${API_BASE_URL}/categories`);
+        const response = await fetch(`${API_BASE_URL}/shops/ganesh-grace/categories`);
         const result = await response.json();
 
         if (!result.success || !Array.isArray(result.data)) {
             throw new Error("Invalid categories response");
         }
 
-        // Build hierarchical tree from flat category list
-        const categories = result.data;
-        const categoryMap = new Map();
-        const rootCategories = [];
-
-        // First pass: create map of all categories
-        categories.forEach(cat => {
-            categoryMap.set(cat.id, { ...cat, children: [] });
-        });
-
-        // Second pass: build hierarchy
-        categories.forEach(cat => {
-            const node = categoryMap.get(cat.id);
-            if (cat.parentId && categoryMap.has(cat.parentId)) {
-                categoryMap.get(cat.parentId).children.push(node);
-            } else {
-                rootCategories.push(node);
-            }
-        });
-
-        renderCategoryTree(rootCategories);
+        // The API now returns pre-built hierarchy with nested other_category and miniCategory
+        renderCategoryTree(result.data);
     } catch (error) {
         console.error("Unable to load category tree:", error);
         categoryTree.innerHTML = "<p>Could not load categories.</p>";
@@ -1006,80 +1067,107 @@ function renderCategoryTree(categories) {
     categoryTree.replaceChildren();
 
     categories.forEach(category => {
-        const li = document.createElement("li");
-        li.className = "category-tree-item";
-
-        const hasChildren = category.children && category.children.length > 0;
-
-        const link = document.createElement("a");
-        link.className = "category-tree-link";
-        link.href = `./shop.html?category=${category.slug}`;
-        link.setAttribute("aria-label", `Shop ${category.name} (${category.productCount} products)`);
-
-        const nameSpan = document.createElement("span");
-        nameSpan.textContent = category.name;
-
-        const countSpan = document.createElement("span");
-        countSpan.className = "category-product-count";
-        countSpan.textContent = `(${category.productCount})`;
-
-        link.append(nameSpan, countSpan);
-
-        if (hasChildren) {
-            const toggleBtn = document.createElement("button");
-            toggleBtn.className = "category-tree-toggle";
-            toggleBtn.setAttribute("aria-expanded", "false");
-            toggleBtn.setAttribute("aria-label", `Toggle ${category.name} subcategories`);
-            toggleBtn.innerHTML = `
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                </svg>
-            `;
-
-            toggleBtn.addEventListener("click", (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                const childrenUl = li.querySelector(".category-tree-children");
-                const isExpanded = toggleBtn.getAttribute("aria-expanded") === "true";
-
-                toggleBtn.setAttribute("aria-expanded", !isExpanded);
-                childrenUl.classList.toggle("expanded", !isExpanded);
-            });
-
-            link.appendChild(toggleBtn);
-        }
-
-        li.appendChild(link);
-
-        if (hasChildren) {
-            const childrenUl = document.createElement("ul");
-            childrenUl.className = "category-tree-children";
-            category.children.forEach(child => {
-                const childLi = document.createElement("li");
-                childLi.className = "category-tree-item";
-
-                const childLink = document.createElement("a");
-                childLink.className = "category-tree-link";
-                childLink.href = `./shop.html?category=${child.slug}`;
-                childLink.setAttribute("aria-label", `Shop ${child.name} (${child.productCount} products)`);
-
-                const childNameSpan = document.createElement("span");
-                childNameSpan.textContent = child.name;
-
-                const childCountSpan = document.createElement("span");
-                childCountSpan.className = "category-product-count";
-                childCountSpan.textContent = `(${child.productCount})`;
-
-                childLink.append(childNameSpan, childCountSpan);
-                childLi.appendChild(childLink);
-                childrenUl.appendChild(childLi);
-            });
-
-            li.appendChild(childrenUl);
-        }
-
-        categoryTree.appendChild(li);
+        renderCategoryNode(category, categoryTree, 0);
     });
+}
+
+function renderCategoryNode(category, parentElement, level = 0) {
+    const li = document.createElement("li");
+    li.className = "category-tree-item";
+    if (level > 0) {
+        li.classList.add("category-tree-item--nested");
+    }
+
+    // Check if this category has any children (other_category or miniCategory)
+    const hasSubcategories = category.other_category && category.other_category.length > 0;
+    const hasMiniCategories = category.miniCategory && category.miniCategory.length > 0;
+    const hasChildren = hasSubcategories || hasMiniCategories;
+
+    const link = document.createElement("a");
+    link.className = "category-tree-link";
+    link.href = `./shop.html?category=${category.slug}`;
+    const productCount = category._count?.product || 0;
+    link.setAttribute("aria-label", `Shop ${category.name} (${productCount} products)`);
+
+    const nameSpan = document.createElement("span");
+    nameSpan.textContent = category.name;
+
+    const countSpan = document.createElement("span");
+    countSpan.className = "category-product-count";
+    countSpan.textContent = `(${productCount})`;
+
+    link.append(nameSpan, countSpan);
+
+    if (hasChildren) {
+        const toggleBtn = document.createElement("button");
+        toggleBtn.className = "category-tree-toggle";
+        toggleBtn.setAttribute("aria-expanded", "false");
+        toggleBtn.setAttribute("aria-label", `Toggle ${category.name} subcategories`);
+        toggleBtn.innerHTML = `
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+        `;
+
+        toggleBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const childrenUl = li.querySelector(".category-tree-children");
+            const isExpanded = toggleBtn.getAttribute("aria-expanded") === "true";
+
+            toggleBtn.setAttribute("aria-expanded", !isExpanded);
+            childrenUl.classList.toggle("expanded", !isExpanded);
+        });
+
+        link.appendChild(toggleBtn);
+    }
+
+    li.appendChild(link);
+
+    if (hasChildren) {
+        const childrenUl = document.createElement("ul");
+        childrenUl.className = "category-tree-children";
+
+        // Render subcategories (other_category)
+        if (hasSubcategories) {
+            category.other_category.forEach(subCategory => {
+                renderCategoryNode(subCategory, childrenUl, level + 1);
+            });
+        }
+
+        // Render mini-categories
+        if (hasMiniCategories) {
+            category.miniCategory.forEach(miniCat => {
+                renderMiniCategoryNode(miniCat, childrenUl);
+            });
+        }
+
+        li.appendChild(childrenUl);
+    }
+
+    parentElement.appendChild(li);
+}
+
+function renderMiniCategoryNode(miniCategory, parentElement) {
+    const li = document.createElement("li");
+    li.className = "category-tree-item category-tree-item--mini";
+
+    const link = document.createElement("a");
+    link.className = "category-tree-link";
+    link.href = `./shop.html?miniCategory=${miniCategory.slug}`;
+    const productCount = miniCategory._count?.product || 0;
+    link.setAttribute("aria-label", `Shop ${miniCategory.name} (${productCount} products)`);
+
+    const nameSpan = document.createElement("span");
+    nameSpan.textContent = miniCategory.name;
+
+    const countSpan = document.createElement("span");
+    countSpan.className = "category-product-count";
+    countSpan.textContent = `(${productCount})`;
+
+    link.append(nameSpan, countSpan);
+    li.appendChild(link);
+    parentElement.appendChild(li);
 }
 
 // Sidebar toggle functionality
@@ -1143,4 +1231,5 @@ if (document.getElementById("hero-banner-track")) {
 fetchProducts();
 fetchCategories();
 fetchBrands();
+fetchShops();
 updateCartCount();

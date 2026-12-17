@@ -6,14 +6,29 @@ const CART_STORAGE_KEY = window.APP_CONFIG?.CART_STORAGE_KEY || "ganesh-grace-ca
 initializeAuthStatus();
 initializeCartCount();
 
+const footerYear = document.getElementById("current-year");
+if (footerYear && !footerYear.textContent) {
+    footerYear.textContent = new Date().getFullYear();
+}
+
 async function initializeAuthStatus() {
-    const authStatus = document.getElementById("auth-status");
-    const logoutButton = document.getElementById("logout-button");
-    const myOrdersLink = document.getElementById("my-orders-link");
-    const adminLink = document.getElementById("admin-link");
+    // Try old header structure first
+    const authStatusOld = document.getElementById("auth-status");
+    const logoutButtonOld = document.getElementById("logout-button");
+    const myOrdersLinkOld = document.getElementById("my-orders-link");
+    const adminLinkOld = document.getElementById("admin-link");
+
+    // Try new header structure
+    const authButtonsNew = document.getElementById("auth-buttons");
+    const userMenuNew = document.getElementById("user-menu");
+    const logoutBtnNew = document.getElementById("logout-btn");
+    const mobileLogoutBtnNew = document.getElementById("mobile-logout-btn");
+
+    const hasOldStructure = authStatusOld && logoutButtonOld;
+    const hasNewStructure = authButtonsNew && userMenuNew;
 
     // Pages without account controls do not need this script.
-    if (!authStatus || !logoutButton) {
+    if (!hasOldStructure && !hasNewStructure) {
         console.log("[auth-status] Required elements not found, skipping");
         return;
     }
@@ -26,7 +41,12 @@ async function initializeAuthStatus() {
 
         if (!response.ok) {
             console.log("[auth-status] Not logged in (response not ok)");
-            showLoggedOutState(authStatus, logoutButton, myOrdersLink, adminLink);
+            if (hasOldStructure) {
+                showLoggedOutStateOld(authStatusOld, logoutButtonOld, myOrdersLinkOld, adminLinkOld);
+            }
+            if (hasNewStructure) {
+                showLoggedOutStateNew(authButtonsNew, userMenuNew);
+            }
             return;
         }
 
@@ -34,30 +54,53 @@ async function initializeAuthStatus() {
 
         if (!result.success || !result.data) {
             console.log("[auth-status] Not logged in (no data)");
-            showLoggedOutState(authStatus, logoutButton, myOrdersLink, adminLink);
+            if (hasOldStructure) {
+                showLoggedOutStateOld(authStatusOld, logoutButtonOld, myOrdersLinkOld, adminLinkOld);
+            }
+            if (hasNewStructure) {
+                showLoggedOutStateNew(authButtonsNew, userMenuNew);
+            }
             return;
         }
 
         console.log("[auth-status] Logged in as:", result.data.name, result.data.role);
-        showLoggedInState(
-            authStatus,
-            logoutButton,
-            myOrdersLink,
-            adminLink,
-            result.data
-        );
+        if (hasOldStructure) {
+            showLoggedInStateOld(
+                authStatusOld,
+                logoutButtonOld,
+                myOrdersLinkOld,
+                adminLinkOld,
+                result.data
+            );
+        }
+        if (hasNewStructure) {
+            showLoggedInStateNew(authButtonsNew, userMenuNew, logoutBtnNew, mobileLogoutBtnNew, result.data);
+        }
 
     } catch (error) {
         console.error("[auth-status] Unable to check login status:", error);
 
         // Keep login and registration links available if the API is offline.
-        showLoggedOutState(authStatus, logoutButton, myOrdersLink, adminLink);
+        if (hasOldStructure) {
+            showLoggedOutStateOld(authStatusOld, logoutButtonOld, myOrdersLinkOld, adminLinkOld);
+        }
+        if (hasNewStructure) {
+            showLoggedOutStateNew(authButtonsNew, userMenuNew);
+        }
     }
 
-    logoutButton.addEventListener("click", handleLogout);
+    // Add logout event listeners for both structures
+    if (hasOldStructure) {
+        logoutButtonOld.addEventListener("click", handleLogout);
+    }
+    if (hasNewStructure) {
+        if (logoutBtnNew) logoutBtnNew.addEventListener("click", handleLogout);
+        if (mobileLogoutBtnNew) mobileLogoutBtnNew.addEventListener("click", handleLogout);
+    }
 }
 
-function showLoggedOutState(authStatus, logoutButton, myOrdersLink, adminLink) {
+// Old header structure functions
+function showLoggedOutStateOld(authStatus, logoutButton, myOrdersLink, adminLink) {
     authStatus.replaceChildren();
 
     const loginLink = document.createElement("a");
@@ -85,7 +128,7 @@ function showLoggedOutState(authStatus, logoutButton, myOrdersLink, adminLink) {
     }
 }
 
-function showLoggedInState(authStatus, logoutButton, myOrdersLink, adminLink, user) {
+function showLoggedInStateOld(authStatus, logoutButton, myOrdersLink, adminLink, user) {
     authStatus.replaceChildren();
 
     const accountLink = document.createElement("a");
@@ -112,11 +155,44 @@ function showLoggedInState(authStatus, logoutButton, myOrdersLink, adminLink, us
     }
 }
 
-async function handleLogout() {
-    const logoutButton = document.getElementById("logout-button");
+// New header structure functions
+function showLoggedOutStateNew(authButtons, userMenu) {
+    // Show login/register buttons
+    authButtons.hidden = false;
+    // Hide user menu
+    userMenu.hidden = true;
+}
 
-    logoutButton.disabled = true;
-    logoutButton.textContent = "Logging out...";
+function showLoggedInStateNew(authButtons, userMenu, logoutBtn, mobileLogoutBtn, user) {
+    // Hide login/register buttons
+    authButtons.hidden = true;
+    // Show user menu
+    userMenu.hidden = false;
+
+    // Update user name in dropdown toggle
+    const userNameSpan = userMenu.querySelector(".user-name");
+    if (userNameSpan) {
+        userNameSpan.textContent = user.name;
+    }
+
+    // Update user avatar (first letter of name)
+    const userAvatar = userMenu.querySelector(".user-avatar");
+    if (userAvatar) {
+        userAvatar.textContent = user.name.charAt(0).toUpperCase();
+    }
+}
+
+async function handleLogout() {
+    const logoutButtons = [
+        document.getElementById("logout-button"),
+        document.getElementById("logout-btn"),
+        document.getElementById("mobile-logout-btn")
+    ].filter(Boolean);
+
+    logoutButtons.forEach(btn => {
+        btn.disabled = true;
+        btn.textContent = "Logging out...";
+    });
 
     try {
         const response = await fetch(`${AUTH_STATUS_API}/auth/logout`, {
@@ -128,8 +204,10 @@ async function handleLogout() {
 
         if (!response.ok || !result.success) {
             alert(result.message || "Unable to log out.");
-            logoutButton.disabled = false;
-            logoutButton.textContent = "Log Out";
+            logoutButtons.forEach(btn => {
+                btn.disabled = false;
+                btn.textContent = "Log Out";
+            });
             return;
         }
 
@@ -144,24 +222,36 @@ async function handleLogout() {
 
         alert("Unable to contact the server. Please try again.");
 
-        logoutButton.disabled = false;
-        logoutButton.textContent = "Log Out";
+        logoutButtons.forEach(btn => {
+            btn.disabled = false;
+            btn.textContent = "Log Out";
+        });
     }
 }
 
 function initializeCartCount() {
-    const cartCount = document.getElementById("cart-count");
-    if (!cartCount) return;
+    // Support both old and new cart count elements
+    const cartCountOld = document.getElementById("cart-count");
+    const cartCountNew = document.querySelector(".cart-count");
+    const cartCountBadge = document.querySelector(".cart-count-badge");
+
+    const elementsToUpdate = [cartCountOld, cartCountNew, cartCountBadge].filter(Boolean);
+
+    if (elementsToUpdate.length === 0) return;
 
     try {
         const savedCart = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || "[]");
         const totalItems = Array.isArray(savedCart)
             ? savedCart.reduce((total, [, quantity]) => total + Number(quantity), 0)
             : 0;
-        cartCount.textContent = totalItems;
+        elementsToUpdate.forEach(el => {
+            el.textContent = totalItems;
+        });
     } catch (error) {
         console.error("Unable to load cart count:", error);
-        cartCount.textContent = 0;
+        elementsToUpdate.forEach(el => {
+            el.textContent = 0;
+        });
     }
 }
 

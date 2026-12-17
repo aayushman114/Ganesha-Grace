@@ -18,10 +18,12 @@
 
         <!-- Sidebar -->
         <aside class="admin-sidebar">
+            <!-- Admin Logo - COMMENTED OUT
             <a href="./index.html" class="admin-logo">
                 Ganesha Grace
                 <span>ADMIN PANEL</span>
             </a>
+            -->
 
             
             <nav class="admin-nav" aria-label="Admin navigation">
@@ -32,6 +34,7 @@
                 <a href="#categories-brands">Categories &amp; Brands</a>
                 <a href="#shops">Shops</a>
                 <a href="#mini-categories">Mini-Categories</a>
+                <a href="#support">Support</a>
                 <a href="./index.html">View Store</a>
             </nav>
 
@@ -615,8 +618,119 @@
 
             </section>
 
+            <!-- Customer Support Management -->
+            <section id="support" class="admin-section" hidden>
+
+                <div class="admin-section-heading">
+                    <div>
+                        <h2>Customer Support</h2>
+                        <p>View and respond to customer support tickets.</p>
+                    </div>
+
+                    <div class="admin-period-selector">
+                        <label for="support-period">Period</label>
+                        <select id="support-period">
+                            <option value="" selected>All Time</option>
+                            <option value="day">Today</option>
+                            <option value="week">Last 7 Days</option>
+                            <option value="month">This Month</option>
+                            <option value="year">This Year</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="admin-filters">
+
+                    <div class="admin-search">
+                        <label for="support-search">Search tickets</label>
+                        <input
+                            type="search"
+                            id="support-search"
+                            placeholder="Ticket ID, subject, customer"
+                        >
+                    </div>
+
+                    <div class="admin-status-filter">
+                        <label for="support-status-filter">Status</label>
+                        <select id="support-status-filter">
+                            <option value="">All Statuses</option>
+                            <option value="OPEN">Open</option>
+                            <option value="IN_PROGRESS">In Progress</option>
+                            <option value="RESOLVED">Resolved</option>
+                            <option value="CLOSED">Closed</option>
+                        </select>
+                    </div>
+
+                    <div class="admin-status-filter">
+                        <label for="support-category-filter">Category</label>
+                        <select id="support-category-filter">
+                            <option value="">All Categories</option>
+                            <option value="PRODUCT_COMPLAINT">Product Complaint</option>
+                            <option value="PRODUCT_FEEDBACK">Product Feedback</option>
+                            <option value="ORDER_ISSUE">Order Issue</option>
+                            <option value="GENERAL_QUERY">General Query</option>
+                        </select>
+                    </div>
+
+                    <button type="button" id="refresh-support"
+                            class="admin-filter-button">
+                        Refresh
+                    </button>
+
+                </div>
+
+                <!-- Feedback Message -->
+                <div id="support-message" class="admin-message"
+                    hidden role="status" aria-live="polite">
+                </div>
+
+                <!-- Tickets Table -->
+                <div class="admin-table-container">
+
+                    <table class="admin-orders-table">
+                        <thead>
+                            <tr>
+                                <th>Ticket ID</th>
+                                <th>Subject</th>
+                                <th>Customer</th>
+                                <th>Category</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="support-table-body">
+                            <tr>
+                                <td colspan="7" class="admin-table-message">
+                                    Loading...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+
+                <!-- Pagination -->
+                <div class="admin-pagination">
+
+                    <button type="button" id="support-previous-page" disabled>
+                        Previous
+                    </button>
+
+                    <span id="support-pagination-info">Page 1</span>
+
+                    <button type="button" id="support-next-page" disabled>
+                        Next
+                    </button>
+
+                </div>
+
+            </section>
+
         </main>
-                
+
         <!-- Order Details Modal -->
         <div id="order-details-modal" class="order-modal" hidden>
             <div class="order-modal-overlay" id="close-order-overlay"></div>

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Support | Ganesha Grace</title>
+    <meta name="description" content="Get help with your orders, products, or general inquiries at Ganesha Grace.">
+
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="./css/support.css">
+
+    <script src="./js/config.js"></script>
+    <script src="./js/auth-status.js" defer></script>
+    <script src="./js/support.js" defer></script>
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="header-container">
+            <a href="index.html" class="logo-link" aria-label="Ganesha Grace Home">
+                <span class="logo-text">Ganesha Grace</span>
+            </a>
+            <div class="search-container" role="search">
+                <form id="header-search-form" class="search-form" action="shop.html" method="get">
+                    <label for="header-search-input" class="visually-hidden">Search products</label>
+                    <input type="search" id="header-search-input" name="q" placeholder="Search products..." autocomplete="off" aria-describedby="search-hint">
+                    <button type="submit" class="search-btn" aria-label="Search">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"/>
+                            <path d="M21 21l-4.35-4.35"/>
+                        </svg>
+                    </button>
+                    <div id="search-hint" class="visually-hidden">Type to search for products</div>
+                </form>
+                <div id="search-suggestions" class="search-suggestions" role="listbox" hidden></div>
+            </div>
+
+            <nav class="user-nav" aria-label="User navigation">
+                <ul class="user-nav-list">
+                    <li><a href="shop.html" class="nav-link">Shop</a></li>
+                    <li><a href="about.html" class="nav-link">About</a></li>
+                    <li><a href="support.html" class="nav-link" aria-current="page">Support</a></li>
+                    <li id="auth-buttons">
+                        <a href="login.html" class="btn btn-outline">Login</a>
+                        <a href="register.html" class="btn btn-primary">Register</a>
+                    </li>
+                    <li id="user-menu" class="user-menu" hidden>
+                        <button type="button" class="user-menu-toggle btn btn-ghost" aria-expanded="false" aria-haspopup="true" aria-label="User menu">
+                            <span class="user-avatar" aria-hidden="true"></span>
+                            <span class="user-name"></span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path d="M6 9l6 6 6-6"/>
+                            </svg>
+                        </button>
+                        <div class="user-dropdown" role="menu" hidden>
+                            <a href="account.html" class="dropdown-item" role="menuitem">My Account</a>
+                            <a href="orders.html" class="dropdown-item" role="menuitem">My Orders</a>
+                            <a href="wishlist.html" class="dropdown-item" role="menuitem">Wishlist</a>
+                            <hr class="dropdown-divider">
+                            <button type="button" id="logout-btn" class="dropdown-item dropdown-item-danger" role="menuitem">Logout</button>
+                        </div>
+                    </li>
+                    <li>
+                        <a href="cart.html" class="cart-link" aria-label="Shopping cart">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <circle cx="9" cy="21" r="1"/>
+                                <circle cx="20" cy="21" r="1"/>
+                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                            </svg>
+                            <span class="cart-count" aria-live="polite">0</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <button type="button" class="mobile-menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle menu">
+                <span class="hamburger" aria-hidden="true"></span>
+            </button>
+        </div>
+
+        <nav id="mobile-menu" class="mobile-nav" hidden aria-label="Mobile navigation">
+            <ul class="mobile-nav-list">
+                <li><a href="shop.html" class="mobile-nav-link">Shop</a></li>
+                <li><a href="about.html" class="mobile-nav-link">About</a></li>
+                <li><a href="support.html" class="mobile-nav-link" aria-current="page">Support</a></li>
+                <li id="mobile-auth-buttons">
+                    <a href="login.html" class="btn btn-outline btn-block">Login</a>
+                    <a href="register.html" class="btn btn-primary btn-block">Register</a>
+                </li>
+                <li id="mobile-user-menu" hidden>
+                    <a href="account.html" class="mobile-nav-link">My Account</a>
+                    <a href="orders.html" class="mobile-nav-link">My Orders</a>
+                    <a href="wishlist.html" class="mobile-nav-link">Wishlist</a>
+                    <hr class="mobile-nav-divider">
+                    <button type="button" id="mobile-logout-btn" class="btn btn-danger btn-block">Logout</button>
+                </li>
+                <li>
+                    <a href="cart.html" class="mobile-nav-link cart-link" aria-label="Shopping cart">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="9" cy="21" r="1"/>
+                            <circle cx="20" cy="21" r="1"/>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                        </svg>
+                        Cart <span class="cart-count" aria-live="polite">0</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="support-main container">
+        <!-- Hero Section -->
+        <section class="support-hero">
+            <h1>Customer Support</h1>
+            <p>Submit a product complaint, share feedback, report an order issue, or message our support team.</p>
+        </section>
+
+        <!-- Auth Required Card (shown when customer is not logged in) -->
+        <section id="support-auth-required" class="auth-required-card" hidden>
+            <h2>Please Log In to Access Support</h2>
+            <p>Sign in with your customer account to submit a complaint, track ticket status, or view replies from our team.</p>
+            <a href="./login.html?redirect=./support.html" class="cart-button">Log In to Continue</a>
+        </section>
+
+        <!-- Support Workspace -->
+        <div id="support-workspace" hidden>
+            <!-- Tab Navigation -->
+            <nav class="support-tabs" role="tablist" aria-label="Support sections">
+                <button role="tab" id="tab-my-tickets" class="support-tab active" aria-selected="true" aria-controls="panel-my-tickets">
+                    My Tickets <span id="my-tickets-unread-badge" class="unread-badge" hidden>0</span>
+                </button>
+                <button role="tab" id="tab-create-ticket" class="support-tab" aria-selected="false" aria-controls="panel-create-ticket">
+                    Create Ticket
+                </button>
+            </nav>
+
+            <!-- My Tickets Panel -->
+            <section role="tabpanel" id="panel-my-tickets" class="support-panel active" aria-labelledby="tab-my-tickets">
+                <div id="tickets-loading" class="loading-state" hidden>
+                    <div class="spinner"></div>
+                    <p>Loading your tickets...</p>
+                </div>
+
+                <div id="tickets-empty" class="empty-state" hidden>
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <h2>No tickets yet</h2>
+                    <p>You haven't submitted any support tickets or complaints yet.</p>
+                    <button type="button" class="cart-button" id="create-first-ticket-btn">Create Your First Ticket</button>
+                </div>
+
+                <div id="tickets-list" class="tickets-list" hidden>
+                    <!-- Tickets will be rendered here -->
+                </div>
+
+                <div id="tickets-error" class="error-state" hidden>
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="15" y1="9" x2="9" y2="15"></line>
+                        <line x1="9" y1="9" x2="15" y2="15"></line>
+                    </svg>
+                    <p id="tickets-error-message">Unable to load tickets.</p>
+                    <button type="button" class="cart-button" id="retry-tickets-btn">Try Again</button>
+                </div>
+            </section>
+
+            <!-- Create Ticket Panel -->
+            <section role="tabpanel" id="panel-create-ticket" class="support-panel" aria-labelledby="tab-create-ticket" hidden>
+                <form id="create-ticket-form" class="support-form" novalidate>
+                    <div class="form-field">
+                        <label for="ticket-subject">Subject <span class="required">*</span></label>
+                        <input
+                            type="text"
+                            id="ticket-subject"
+                            name="subject"
+                            placeholder="Brief summary of your complaint or question"
+                            maxlength="200"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-field">
+                        <label for="ticket-category">Category <span class="required">*</span></label>
+                        <select id="ticket-category" name="category" required>
+                            <option value="">Select a category</option>
+                            <option value="PRODUCT_COMPLAINT">Product Complaint</option>
+                            <option value="PRODUCT_FEEDBACK">Product Feedback</option>
+                            <option value="ORDER_ISSUE">Order Issue</option>
+                            <option value="GENERAL_QUERY">General Query</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field" id="product-field" hidden>
+                        <label for="ticket-product">Related Product (optional)</label>
+                        <select id="ticket-product" name="productId">
+                            <option value="">None (optional)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field" id="order-field" hidden>
+                        <label for="ticket-order">Related Order (optional)</label>
+                        <select id="ticket-order" name="orderId">
+                            <option value="">None (optional)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="ticket-message">Message <span class="required">*</span></label>
+                        <textarea
+                            id="ticket-message"
+                            name="message"
+                            rows="6"
+                            placeholder="Describe your issue, feedback, or question in detail..."
+                            maxlength="5000"
+                            required
+                        ></textarea>
+                        <small class="char-count"><span id="message-char-count">0</span>/5000 characters</small>
+                    </div>
+
+                    <div id="create-ticket-message" class="form-message" role="status" hidden></div>
+
+                    <button type="submit" class="cart-button" id="submit-ticket-btn">
+                        <span class="btn-text">Submit Ticket</span>
+                        <span class="btn-loading" hidden>
+                            <span class="spinner-sm"></span> Submitting...
+                        </span>
+                    </button>
+                </form>
+            </section>
+        </div>
+
+        <!-- Ticket Detail Modal (for viewing messages) -->
+        <dialog id="ticket-detail-dialog" class="support-dialog">
+            <div class="dialog-content">
+                <header class="dialog-header">
+                    <h2 id="dialog-ticket-title">Ticket Details</h2>
+                    <button type="button" class="dialog-close" aria-label="Close dialog">&times;</button>
+                </header>
+
+                <div class="dialog-body">
+                    <div class="ticket-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">Ticket ID</span>
+                            <span class="meta-value" id="dialog-ticket-id">-</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Status</span>
+                            <span class="meta-value">
+                                <span class="status-badge" id="dialog-ticket-status">OPEN</span>
+                            </span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Category</span>
+                            <span class="meta-value" id="dialog-ticket-category">-</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Created</span>
+                            <span class="meta-value" id="dialog-ticket-date">-</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Related</span>
+                            <span class="meta-value" id="dialog-ticket-related">—</span>
+                        </div>
+                    </div>
+
+                    <div class="messages-container">
+                        <h3>Conversation</h3>
+                        <div id="dialog-messages" class="messages-list">
+                            <!-- Messages rendered here -->
+                        </div>
+
+                        <div id="reply-feedback" class="form-message" role="status" hidden></div>
+
+                        <form id="reply-form" class="reply-form" hidden>
+                            <div class="form-field">
+                                <label for="reply-message">Your Reply</label>
+                                <textarea
+                                    id="reply-message"
+                                    name="message"
+                                    rows="3"
+                                    placeholder="Type your message..."
+                                    maxlength="5000"
+                                    required
+                                ></textarea>
+                            </div>
+                            <button type="submit" class="cart-button">Send Reply</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </dialog>
+
+        <!-- Frequently Asked Questions & Contact Info -->
+        <section id="faq" class="support-faq">
+            <h2>Frequently Asked Questions</h2>
+            <div class="faq-list">
+                <article class="faq-item">
+                    <h3>How do I submit a complaint or product feedback?</h3>
+                    <p>Log in to your customer account, switch to the Create Ticket tab above, select a category, optionally link a product or order, and send your message.</p>
+                </article>
+                <article class="faq-item">
+                    <h3>How do I reply to an existing ticket?</h3>
+                    <p>Open any ticket under My Tickets to view conversation history and continue messaging our support team without opening a duplicate ticket.</p>
+                </article>
+                <article class="faq-item">
+                    <h3>What payment method is currently supported?</h3>
+                    <p>Ganesha Grace currently supports Cash on Delivery (COD) for orders placed on the website.</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="contact" class="support-faq">
+            <h2>Contact Information</h2>
+            <div class="faq-list">
+                <article class="faq-item">
+                    <h3>Direct Support Channels</h3>
+                    <p>Email: [Your Support Email] &bull; Phone: [Your Support Phone] &bull; Location: [Your Store / Office Address, Nepal]</p>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="./index.html" class="footer-brand-logo">Ganesha Grace</a>
+                    <p>Thoughtfully curated skincare, derma cosmetics, haircare, body care, and beauty essentials for customers in Nepal.</p>
+                    <div class="footer-social">
+                        <a href="#" aria-label="Facebook (update link)" title="Update Facebook URL" rel="noopener noreferrer">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                        </a>
+                        <a href="#" aria-label="Instagram (update link)" title="Update Instagram URL" rel="noopener noreferrer">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                        </a>
+                        <a href="#" aria-label="YouTube (update link)" title="Update YouTube URL" rel="noopener noreferrer">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="footer-column">
+                    <h4>Shop</h4>
+                    <ul>
+                        <li><a href="./shop.html">All Products</a></li>
+                        <li><a href="./shop.html?category=skincare">Skincare</a></li>
+                        <li><a href="./shop.html?category=derma-cosmetics">Derma Cosmetics</a></li>
+                        <li><a href="./shop.html?category=haircare">Haircare</a></li>
+                        <li><a href="./shop.html?category=body-care">Body Care</a></li>
+                        <li><a href="./shop.html?category=makeup-beauty">Makeup &amp; Beauty</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-column">
+                    <h4>Customer Service</h4>
+                    <ul>
+                        <li><a href="./support.html#contact">Contact Us</a></li>
+                        <li><a href="./support.html">Customer Support</a></li>
+                        <li><a href="./support.html#create-ticket">Submit a Complaint</a></li>
+                        <li><a href="./my-orders.html">My Orders</a></li>
+                        <li><a href="./support.html#faq">FAQs</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-column">
+                    <h4>Information</h4>
+                    <ul>
+                        <li><a href="./about.html">About Us</a></li>
+                        <li><a href="./about.html#privacy-policy">Privacy Policy</a></li>
+                        <li><a href="./about.html#terms">Terms &amp; Conditions</a></li>
+                        <li><a href="./about.html#shipping-policy">Shipping Policy</a></li>
+                        <li><a href="./about.html#return-policy">Return &amp; Refund Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; <span id="current-year"></span> Ganesha Grace. All rights reserved.</p>
+                <div class="footer-payment">
+                    <span>Supported Payment:</span>
+                    <span class="footer-payment-badge">Cash on Delivery (COD)</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

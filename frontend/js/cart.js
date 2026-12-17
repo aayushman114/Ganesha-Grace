@@ -108,7 +108,7 @@ function updateCartCount() {
 // ============================================
 
 function getProductImage(product) {
-    return productImages[product.id] || "placeholder.jpg";
+    return productImages[product.id] || "products/placeholder.jpg";
 }
 
 // ============================================
