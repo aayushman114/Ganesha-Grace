@@ -97,6 +97,11 @@ async function initializeAuthStatus() {
         if (logoutBtnNew) logoutBtnNew.addEventListener("click", handleLogout);
         if (mobileLogoutBtnNew) mobileLogoutBtnNew.addEventListener("click", handleLogout);
     }
+
+    // Initialize dropdown functionality for new structure
+    if (hasNewStructure) {
+        initializeUserDropdown();
+    }
 }
 
 // Old header structure functions
@@ -179,6 +184,71 @@ function showLoggedInStateNew(authButtons, userMenu, logoutBtn, mobileLogoutBtn,
     const userAvatar = userMenu.querySelector(".user-avatar");
     if (userAvatar) {
         userAvatar.textContent = user.name.charAt(0).toUpperCase();
+    }
+}
+
+// Dropdown toggle functionality for customer-facing pages
+function initializeUserDropdown() {
+    const userMenuToggle = document.querySelector(".user-menu-toggle");
+    const userDropdown = document.querySelector(".user-dropdown");
+    const mobileUserMenu = document.getElementById("mobile-user-menu");
+
+    if (userMenuToggle && userDropdown) {
+        userMenuToggle.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const isExpanded = userMenuToggle.getAttribute("aria-expanded") === "true";
+            userMenuToggle.setAttribute("aria-expanded", !isExpanded);
+            userDropdown.hidden = isExpanded;
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener("click", (e) => {
+            if (!userMenuToggle.contains(e.target) && !userDropdown.contains(e.target)) {
+                userMenuToggle.setAttribute("aria-expanded", "false");
+                userDropdown.hidden = true;
+            }
+        });
+
+        // Close dropdown on Escape key
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && !userDropdown.hidden) {
+                userMenuToggle.setAttribute("aria-expanded", "false");
+                userDropdown.hidden = true;
+                userMenuToggle.focus();
+            }
+        });
+    }
+
+    // Mobile menu toggle
+    if (mobileUserMenu) {
+        const mobileMenuToggle = document.querySelector(".mobile-menu-toggle");
+        const mobileNav = document.getElementById("mobile-menu");
+
+        if (mobileMenuToggle && mobileNav) {
+            mobileMenuToggle.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const isExpanded = mobileMenuToggle.getAttribute("aria-expanded") === "true";
+                mobileMenuToggle.setAttribute("aria-expanded", !isExpanded);
+                mobileNav.hidden = isExpanded;
+            });
+
+            // Close mobile menu when clicking outside
+            document.addEventListener("click", (e) => {
+                if (!mobileMenuToggle.contains(e.target) && !mobileNav.contains(e.target)) {
+                    mobileMenuToggle.setAttribute("aria-expanded", "false");
+                    mobileNav.hidden = true;
+                }
+            });
+
+            // Close mobile menu on Escape key
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape" && !mobileNav.hidden) {
+                    mobileMenuToggle.setAttribute("aria-expanded", "false");
+                    mobileNav.hidden = true;
+                    mobileMenuToggle.focus();
+                }
+            });
+        }
     }
 }
 

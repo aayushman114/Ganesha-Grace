@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Settings | Ganesha Grace</title>
+
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="./css/settings.css">
+
+    <script src="./js/config.js"></script>
+    <script src="./js/auth-status.js" defer></script>
+    <script src="./js/settings.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-container">
+            <a href="index.html" class="logo-link" aria-label="Ganesha Grace Home">
+                <span class="logo-text">Ganesha Grace</span>
+            </a>
+            <div class="search-container" role="search">
+                <form id="header-search-form" class="search-form" action="shop.html" method="get">
+                    <label for="header-search" class="visually-hidden">Search products</label>
+                    <input type="search" id="header-search" name="q" placeholder="Search products..." autocomplete="off" aria-describedby="search-hint">
+                    <button type="submit" class="search-btn" aria-label="Search">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"/>
+                            <path d="M21 21l-4.35-4.35"/>
+                        </svg>
+                    </button>
+                    <div id="search-hint" class="visually-hidden">Type to search for products</div>
+                </form>
+                <div id="search-suggestions" class="search-suggestions" role="listbox" hidden></div>
+            </div>
+
+            <nav class="user-nav" aria-label="User navigation">
+                <ul class="user-nav-list">
+                    <li><a href="shop.html" class="nav-link">Shop</a></li>
+                    <li><a href="about.html" class="nav-link">About</a></li>
+                    <li><a href="support.html" class="nav-link">Support</a></li>
+                    <li id="auth-buttons">
+                        <a href="login.html" class="btn btn-outline">Login</a>
+                        <a href="register.html" class="btn btn-primary">Register</a>
+                    </li>
+                    <li id="user-menu" class="user-menu" hidden>
+                        <button type="button" class="user-menu-toggle btn btn-ghost" aria-expanded="false" aria-haspopup="true" aria-label="User menu">
+                            <span class="user-avatar" aria-hidden="true"></span>
+                            <span class="user-name"></span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path d="M6 9l6 6 6-6"/>
+                            </svg>
+                        </button>
+                        <div class="user-dropdown" role="menu" hidden>
+                            <a href="settings.html" class="dropdown-item" role="menuitem">My Profile</a>
+                            <a href="my-orders.html" class="dropdown-item" role="menuitem">My Orders</a>
+                            <a href="settings.html" class="dropdown-item" role="menuitem">Account Settings</a>
+                            <hr class="dropdown-divider">
+                            <button type="button" id="logout-btn" class="dropdown-item dropdown-item-danger" role="menuitem">Logout</button>
+                        </div>
+                    </li>
+                    <li>
+                        <a href="cart.html" class="cart-link" aria-label="Shopping cart">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <circle cx="9" cy="21" r="1"/>
+                                <circle cx="20" cy="21" r="1"/>
+                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                            </svg>
+                            <span class="cart-count" aria-live="polite">0</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <button type="button" class="mobile-menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle menu">
+                <span class="hamburger" aria-hidden="true"></span>
+            </button>
+        </div>
+
+        <nav id="mobile-menu" class="mobile-nav" hidden aria-label="Mobile navigation">
+            <ul class="mobile-nav-list">
+                <li><a href="shop.html" class="mobile-nav-link">Shop</a></li>
+                <li><a href="about.html" class="mobile-nav-link">About Us</a></li>
+                <li><a href="support.html" class="mobile-nav-link">Support</a></li>
+                <li class="mobile-nav-divider"></li>
+                <li id="mobile-auth-buttons">
+                    <a href="login.html" class="mobile-nav-link btn btn-outline">Login</a>
+                    <a href="register.html" class="mobile-nav-link btn btn-primary">Register</a>
+                </li>
+                <li id="mobile-user-menu" hidden>
+                    <a href="settings.html" class="mobile-nav-link">My Profile</a>
+                    <a href="my-orders.html" class="mobile-nav-link">My Orders</a>
+                    <a href="settings.html" class="mobile-nav-link">Account Settings</a>
+                    <button type="button" id="mobile-logout-btn" class="mobile-nav-link btn btn-danger">Logout</button>
+                </li>
+                <li>
+                    <a href="cart.html" class="mobile-nav-link cart-link">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="9" cy="21" r="1"/>
+                            <circle cx="20" cy="21" r="1"/>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                        </svg>
+                        Cart <span class="cart-count" aria-live="polite">0</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container settings-page">
+
+        <!-- Page Heading -->
+        <section class="page-heading">
+            <h1>Account Settings</h1>
+            <p>Manage your profile, security, and account preferences.</p>
+        </section>
+
+        <!-- Global Message Container -->
+        <div id="global-message" class="settings-message" role="alert" hidden></div>
+
+        <!-- Tab Navigation -->
+        <nav class="settings-tabs" aria-label="Settings sections">
+            <div class="tabs-list" role="tablist">
+                <button type="button" class="tab-btn" role="tab" aria-selected="true" aria-controls="profile-panel" id="profile-tab">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                    <span>Profile</span>
+                </button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="security-panel" id="security-tab" tabindex="-1">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    <span>Security</span>
+                </button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="sessions-panel" id="sessions-tab" tabindex="-1">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 6v6l4 2"/>
+                    </svg>
+                    <span>Sessions</span>
+                </button>
+                <button type="button" class="tab-btn tab-btn-danger" role="tab" aria-selected="false" aria-controls="delete-panel" id="delete-tab" tabindex="-1">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <polyline points="3 6 5 6 21 6"/>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                    <span>Delete Account</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Profile Tab Panel -->
+        <section class="tab-panel" id="profile-panel" role="tabpanel" aria-labelledby="profile-tab" hidden="false">
+            <div class="settings-card">
+                <header class="card-header">
+                    <h2>Profile Information</h2>
+                    <p>Update your personal details and shipping address.</p>
+                </header>
+
+                <form id="profile-form" class="settings-form" novalidate>
+                    <!-- Profile Image -->
+                    <div class="form-group profile-image-group">
+                        <label class="form-label">Profile Image</label>
+                        <div class="profile-image-wrapper">
+                            <div id="profile-image-preview" class="profile-image-preview" aria-hidden="true">
+                                <span class="profile-image-initial"></span>
+                            </div>
+                            <div class="profile-image-actions">
+                                <button type="button" id="change-image-btn" class="btn btn-outline btn-sm">Change</button>
+                                <button type="button" id="remove-image-btn" class="btn btn-ghost btn-sm" hidden>Remove</button>
+                            </div>
+                            <input type="file" id="profile-image-input" accept="image/*" hidden aria-label="Upload profile image">
+                            <p class="form-hint">JPG, PNG up to 2MB. Square images work best.</p>
+                        </div>
+                    </div>
+
+                    <div class="form-divider"></div>
+
+                    <!-- Basic Info -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="profile-name" class="form-label">Full Name <span class="required" aria-hidden="true">*</span></label>
+                            <input type="text" id="profile-name" name="name" class="form-input" required autocomplete="name" aria-describedby="name-hint">
+                            <div id="name-hint" class="form-hint">Your name as it appears on orders</div>
+                            <div class="form-error" aria-live="polite"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="profile-email" class="form-label">Email Address</label>
+                            <input type="email" id="profile-email" name="email" class="form-input" readonly autocomplete="email" aria-describedby="email-hint">
+                            <div id="email-hint" class="form-hint">Email cannot be changed. Contact support to update.</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="profile-phone" class="form-label">Phone Number</label>
+                            <input type="tel" id="profile-phone" name="phone" class="form-input" autocomplete="tel" aria-describedby="phone-hint">
+                            <div id="phone-hint" class="form-hint">For delivery updates and order notifications</div>
+                            <div class="form-error" aria-live="polite"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-divider"></div>
+
+                    <!-- Address -->
+                    <h3 class="section-title">Shipping Address</h3>
+                    <p class="section-description">This address will be used as default for new orders.</p>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="profile-address" class="form-label">Street Address</label>
+                            <input type="text" id="profile-address" name="address" class="form-input" autocomplete="street-address" aria-describedby="address-hint">
+                            <div id="address-hint" class="form-hint">House/building number, street name, apartment/suite</div>
+                            <div class="form-error" aria-live="polite"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="profile-city" class="form-label">City</label>
+                            <input type="text" id="profile-city" name="city" class="form-input" autocomplete="address-level2" aria-describedby="city-hint">
+                            <div id="city-hint" class="form-hint"></div>
+                            <div class="form-error" aria-live="polite"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="profile-state" class="form-label">State/Province</label>
+                            <input type="text" id="profile-state" name="state" class="form-input" autocomplete="address-level1" aria-describedby="state-hint">
+                            <div id="state-hint" class="form-hint"></div>
+                            <div class="form-error" aria-live="polite"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="profile-postal-code" class="form-label">Postal Code</label>
+                            <input type="text" id="profile-postal-code" name="postalCode" class="form-input" autocomplete="postal-code" aria-describedby="postal-hint">
+                            <div id="postal-hint" class="form-hint"></div>
+                            <div class="form-error" aria-live="polite"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="profile-country" class="form-label">Country</label>
+                            <select id="profile-country" name="country" class="form-input" autocomplete="country">
+                                <option value="Nepal">Nepal</option>
+                                <option value="India">India</option>
+                                <option value="United States">United States</option>
+                                <option value="United Kingdom">United Kingdom</option>
+                                <option value="Australia">Australia</option>
+                                <option value="Canada">Canada</option>
+                            </select>
+                            <div class="form-error" aria-live="polite"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="profile-save-btn">
+                            <span class="btn-text">Save Changes</span>
+                            <span class="btn-loader" hidden></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Security Tab Panel -->
+        <section class="tab-panel" id="security-panel" role="tabpanel" aria-labelledby="security-tab" hidden>
+            <div class="settings-card">
+                <header class="card-header">
+                    <h2>Change Password</h2>
+                    <p>Update your password to keep your account secure.</p>
+                </header>
+
+                <form id="password-form" class="settings-form" novalidate>
+                    <div class="form-group">
+                        <label for="current-password" class="form-label">Current Password <span class="required" aria-hidden="true">*</span></label>
+                        <div class="password-input-wrapper">
+                            <input type="password" id="current-password" name="currentPassword" class="form-input" required autocomplete="current-password">
+                            <button type="button" class="password-toggle" aria-label="Show current password" aria-pressed="false">
+                                <svg class="icon-eye" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                                <svg class="icon-eye-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden>
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                                    <line x1="1" y1="1" x2="23" y2="23"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="form-error" aria-live="polite"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="new-password" class="form-label">New Password <span class="required" aria-hidden="true">*</span></label>
+                        <div class="password-input-wrapper">
+                            <input type="password" id="new-password" name="newPassword" class="form-input" required autocomplete="new-password" aria-describedby="password-requirements">
+                            <button type="button" class="password-toggle" aria-label="Show new password" aria-pressed="false">
+                                <svg class="icon-eye" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                                <svg class="icon-eye-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden>
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                                    <line x1="1" y1="1" x2="23" y2="23"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div id="password-requirements" class="password-requirements" aria-live="polite">
+                            <div class="requirement" data-req="length"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>At least 8 characters</span></div>
+                            <div class="requirement" data-req="upper"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>One uppercase letter</span></div>
+                            <div class="requirement" data-req="lower"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>One lowercase letter</span></div>
+                            <div class="requirement" data-req="number"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>One number</span></div>
+                            <div class="requirement" data-req="special"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>One special character (!@#$%^&*)</span></div>
+                        </div>
+                        <div class="form-error" aria-live="polite"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirm-password" class="form-label">Confirm New Password <span class="required" aria-hidden="true">*</span></label>
+                        <div class="password-input-wrapper">
+                            <input type="password" id="confirm-password" name="confirmPassword" class="form-input" required autocomplete="new-password">
+                            <button type="button" class="password-toggle" aria-label="Show confirm password" aria-pressed="false">
+                                <svg class="icon-eye" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                                <svg class="icon-eye-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden>
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                                    <line x1="1" y1="1" x2="23" y2="23"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="form-error" aria-live="polite"></div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="password-save-btn">
+                            <span class="btn-text">Update Password</span>
+                            <span class="btn-loader" hidden></span>
+                        </button>
+                    </div>
+                </form>
+
+                <div class="security-note">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="16" x2="12" y2="12"/>
+                        <line x1="12" y1="8" x2="12.01" y2="8"/>
+                    </svg>
+                    <p>Changing your password will log you out of all other devices. You'll need to log in again with your new password.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sessions Tab Panel -->
+        <section class="tab-panel" id="sessions-panel" role="tabpanel" aria-labelledby="sessions-tab" hidden>
+            <div class="settings-card">
+                <header class="card-header">
+                    <h2>Active Sessions</h2>
+                    <p>Review and manage devices logged into your account.</p>
+                </header>
+
+                <div id="sessions-loading" class="settings-message" role="status">
+                    Loading sessions...
+                </div>
+
+                <div id="sessions-error" class="settings-message settings-message-error" role="alert" hidden></div>
+
+                <div id="sessions-list" class="sessions-list" aria-label="Active sessions"></div>
+
+                <div id="sessions-empty" class="settings-message" hidden>
+                    <p>No active sessions found.</p>
+                </div>
+
+                <div class="card-footer">
+                    <button type="button" id="revoke-all-btn" class="btn btn-outline" disabled>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                        <span>Revoke All Other Sessions</span>
+                    </button>
+                    <p class="revoke-note">This will log you out everywhere except this current session.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Delete Account Tab Panel -->
+        <section class="tab-panel" id="delete-panel" role="tabpanel" aria-labelledby="delete-tab" hidden>
+            <div class="settings-card settings-card-danger">
+                <header class="card-header">
+                    <div class="danger-icon" aria-hidden="true">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="15" y1="9" x2="9" y2="15"/>
+                            <line x1="9" y1="9" x2="15" y2="15"/>
+                        </svg>
+                    </div>
+                    <h2>Delete Your Account</h2>
+                    <p>This action is permanent and cannot be undone.</p>
+                </header>
+
+                <div class="danger-warnings">
+                    <h3>What happens when you delete your account:</h3>
+                    <ul>
+                        <li>Your profile and personal information will be permanently removed</li>
+                        <li>Your order history will be anonymized but retained for legal/financial records</li>
+                        <li>Any active support tickets will be closed</li>
+                        <li>You will be logged out of all sessions immediately</li>
+                        <li>You cannot recover your account after deletion</li>
+                    </ul>
+                </div>
+
+                <form id="delete-form" class="settings-form" novalidate>
+                    <div class="form-group">
+                        <label for="delete-confirmation" class="form-label">Type <strong>DELETE</strong> to confirm <span class="required" aria-hidden="true">*</span></label>
+                        <input type="text" id="delete-confirmation" name="confirmation" class="form-input" required autocomplete="off" aria-describedby="confirm-hint">
+                        <div id="confirm-hint" class="form-hint">Must be exactly "DELETE" in uppercase</div>
+                        <div class="form-error" aria-live="polite"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="delete-password" class="form-label">Password <span class="required" aria-hidden="true">*</span></label>
+                        <div class="password-input-wrapper">
+                            <input type="password" id="delete-password" name="password" class="form-input" required autocomplete="current-password">
+                            <button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false">
+                                <svg class="icon-eye" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                                <svg class="icon-eye-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden>
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                                    <line x1="1" y1="1" x2="23" y2="23"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="form-error" aria-live="polite"></div>
+                    </div>
+
+                    <div class="form-actions form-actions-danger">
+                        <button type="submit" class="btn btn-danger" id="delete-submit-btn">
+                            <span class="btn-text">Delete My Account</span>
+                            <span class="btn-loader" hidden></span>
+                        </button>
+                    </div>
+                </form>
+
+                <p class="restore-note">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="16" x2="12" y2="12"/>
+                        <line x1="12" y1="8" x2="12.01" y2="8"/>
+                    </svg>
+                    <span>Changed your mind? <a href="settings.html#profile-panel" data-tab="profile">Go back to Profile</a> or contact <a href="support.html">Customer Support</a> within 30 days for account restoration.</span>
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="./index.html" class="footer-brand-logo">Ganesha Grace</a>
+                    <p>Thoughtfully curated skincare, derma cosmetics, haircare, body care, and beauty essentials for customers in Nepal.</p>
+                    <div class="footer-social">
+                        <a href="#" aria-label="Facebook (update link)" title="Update Facebook URL" rel="noopener noreferrer">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                        </a>
+                        <a href="#" aria-label="Instagram (update link)" title="Update Instagram URL" rel="noopener noreferrer">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                        </a>
+                        <a href="#" aria-label="YouTube (update link)" title="Update YouTube URL" rel="noopener noreferrer">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="footer-column">
+                    <h4>Shop</h4>
+                    <ul>
+                        <li><a href="./shop.html">All Products</a></li>
+                        <li><a href="./shop.html?category=skincare">Skincare</a></li>
+                        <li><a href="./shop.html?category=derma-cosmetics">Derma Cosmetics</a></li>
+                        <li><a href="./shop.html?category=haircare">Haircare</a></li>
+                        <li><a href="./shop.html?category=body-care">Body Care</a></li>
+                        <li><a href="./shop.html?category=makeup-beauty">Makeup &amp; Beauty</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-column">
+                    <h4>Customer Service</h4>
+                    <ul>
+                        <li><a href="./support.html#contact">Contact Us</a></li>
+                        <li><a href="./support.html">Customer Support</a></li>
+                        <li><a href="./support.html#create-ticket">Submit a Complaint</a></li>
+                        <li><a href="./my-orders.html">My Orders</a></li>
+                        <li><a href="./support.html#faq">FAQs</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-column">
+                    <h4>Information</h4>
+                    <ul>
+                        <li><a href="./about.html">About Us</a></li>
+                        <li><a href="./about.html#privacy-policy">Privacy Policy</a></li>
+                        <li><a href="./about.html#terms">Terms &amp; Conditions</a></li>
+                        <li><a href="./about.html#shipping-policy">Shipping Policy</a></li>
+                        <li><a href="./about.html#return-policy">Return &amp; Refund Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; <span id="current-year"></span> Ganesha Grace. All rights reserved.</p>
+                <div class="footer-payment">
+                    <span>Supported Payment:</span>
+                    <span class="footer-payment-badge">Cash on Delivery (COD)</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="dialog-container" id="delete-modal" hidden role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+        <div class="dialog-overlay"></div>
+        <div class="dialog-box">
+            <div class="dialog-header">
+                <div class="dialog-icon warning">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                </div>
+                <h3 class="dialog-title" id="delete-modal-title">Confirm Account Deletion</h3>
+            </div>
+            <p class="dialog-message">This will permanently delete your account. You will lose access to your order history, saved addresses, and any active support tickets. This action cannot be undone.</p>
+            <div class="dialog-actions">
+                <button type="button" class="dialog-btn dialog-btn-secondary" id="delete-modal-cancel">Cancel</button>
+                <button type="button" class="dialog-btn dialog-btn-danger" id="delete-modal-confirm">Yes, Delete My Account</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal (for password change, session revoke) -->
+    <div class="dialog-container" id="success-modal" hidden role="dialog" aria-modal="true" aria-labelledby="success-modal-title">
+        <div class="dialog-overlay"></div>
+        <div class="dialog-box">
+            <div class="dialog-header">
+                <div class="dialog-icon success">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                </div>
+                <h3 class="dialog-title" id="success-modal-title">Success</h3>
+            </div>
+            <p class="dialog-message" id="success-modal-message"></p>
+            <div class="dialog-actions">
+                <button type="button" class="dialog-btn dialog-btn-primary" id="success-modal-ok">OK</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -3552,6 +3552,67 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (elements.orderToComplete) elements.orderToComplete.textContent = `${data.orderToCompleteRate}%`;
     }
 
+    // Admin user dropdown toggle
+    const adminUserToggle = document.querySelector(".admin-user-toggle");
+    const adminUserDropdown = document.querySelector(".admin-user-dropdown");
+    const adminLogoutBtn = document.getElementById("admin-logout-btn");
+
+    if (adminUserToggle && adminUserDropdown) {
+        adminUserToggle.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const isExpanded = adminUserToggle.getAttribute("aria-expanded") === "true";
+            adminUserToggle.setAttribute("aria-expanded", !isExpanded);
+            adminUserDropdown.hidden = isExpanded;
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener("click", (e) => {
+            if (!adminUserToggle.contains(e.target) && !adminUserDropdown.contains(e.target)) {
+                adminUserToggle.setAttribute("aria-expanded", "false");
+                adminUserDropdown.hidden = true;
+            }
+        });
+
+        // Close dropdown on Escape key
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && !adminUserDropdown.hidden) {
+                adminUserToggle.setAttribute("aria-expanded", "false");
+                adminUserDropdown.hidden = true;
+                adminUserToggle.focus();
+            }
+        });
+    }
+
+    // Admin logout handler
+    if (adminLogoutBtn) {
+        adminLogoutBtn.addEventListener("click", async () => {
+            adminLogoutBtn.disabled = true;
+            adminLogoutBtn.textContent = "Logging out...";
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/logout`, {
+                    method: "POST",
+                    credentials: "include"
+                });
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    alert(result.message || "Unable to log out.");
+                    adminLogoutBtn.disabled = false;
+                    adminLogoutBtn.textContent = "Logout";
+                    return;
+                }
+
+                window.location.href = "admin-login.html";
+            } catch (error) {
+                console.error("Admin logout failed:", error);
+                alert("Unable to contact the server. Please try again.");
+                adminLogoutBtn.disabled = false;
+                adminLogoutBtn.textContent = "Logout";
+            }
+        });
+    }
+
     initializeDashboard();
 
 });

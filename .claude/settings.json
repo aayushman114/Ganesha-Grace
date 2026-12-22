@@ -49,7 +49,13 @@
       "Bash(powershell -c \"Stop-Process -Id \\(Get-NetTCPConnection -LocalPort 3002 -ErrorAction SilentlyContinue\\).OwningProcess -Force\")",
       "Bash(curl -s http://localhost:5501)",
       "Bash(curl -s \"http://localhost:3002/api/products?category=skincare&categoryTree=true\")",
-      "Bash(curl -s -X GET \"http://127.0.0.1:3002/api/auth/me\" -H \"Content-Type: application/json\" -b cookies_customer.txt)"
+      "Bash(curl -s -X GET \"http://127.0.0.1:3002/api/auth/me\" -H \"Content-Type: application/json\" -b cookies_customer.txt)",
+      "Bash(taskkill /PID 14828 /F)",
+      "Bash(kill -9 14828)",
+      "Bash(cmd /c taskkill /PID 14828 /F)",
+      "Bash(cmd /c \"taskkill /PID 14828 /F\")",
+      "Bash(cmd /c \"wmic process where name='node.exe' delete\")",
+      "Bash(powershell -Command \"Stop-Process -Id 14828 -Force\")"
     ],
     "additionalDirectories": [
       "c:\\Users\\pujan\\.claude\\projects\\c--Users-pujan-OneDrive-Documents-Project-Ganesh-Grace\\memory",

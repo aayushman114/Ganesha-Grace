@@ -4569,6 +4569,477 @@ app.post("/api/auth/logout", async (req, res) => {
 
 
 // ============================================
+// USER PROFILE ENDPOINTS
+// ============================================
+
+// GET /api/user/profile - Get current user's full profile
+app.get("/api/user/profile", async (req, res) => {
+    try {
+        const sessionToken = req.cookies?.gg_admin_session || req.cookies?.gg_session;
+
+        if (!sessionToken) {
+            return res.status(401).json({
+                success: false,
+                message: "Please log in to access your profile."
+            });
+        }
+
+        const tokenHash = createHash("sha256")
+            .update(sessionToken)
+            .digest("hex");
+
+        const session = await prisma.session.findUnique({
+            where: { tokenHash },
+            include: { user: true }
+        });
+
+        if (!session || session.expiresAt <= new Date() || !session.user.isActive) {
+            return res.status(401).json({
+                success: false,
+                message: "Your session is invalid or expired. Please log in again."
+            });
+        }
+
+        const user = session.user;
+        return res.status(200).json({
+            success: true,
+            data: {
+                id: user.id,
+                name: user.name,
+                email: user.email,
+                role: user.role,
+                phone: user.phone,
+                address: user.address,
+                city: user.city,
+                state: user.state,
+                postalCode: user.postalCode,
+                country: user.country,
+                profileImageUrl: user.profileImageUrl,
+                createdAt: user.createdAt,
+                updatedAt: user.updatedAt
+            }
+        });
+    } catch (error) {
+        console.error("Get profile failed:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to fetch profile."
+        });
+    }
+});
+
+// PATCH /api/user/profile - Update current user's profile
+app.patch("/api/user/profile", async (req, res) => {
+    try {
+        const sessionToken = req.cookies?.gg_admin_session || req.cookies?.gg_session;
+
+        if (!sessionToken) {
+            return res.status(401).json({
+                success: false,
+                message: "Please log in to update your profile."
+            });
+        }
+
+        const tokenHash = createHash("sha256")
+            .update(sessionToken)
+            .digest("hex");
+
+        const session = await prisma.session.findUnique({
+            where: { tokenHash },
+            include: { user: true }
+        });
+
+        if (!session || session.expiresAt <= new Date() || !session.user.isActive) {
+            return res.status(401).json({
+                success: false,
+                message: "Your session is invalid or expired. Please log in again."
+            });
+        }
+
+        const { name, phone, address, city, state, postalCode, country } = req.body;
+        const userId = session.user.id;
+
+        // Validation
+        if (name !== undefined) {
+            if (typeof name !== "string" || name.trim().length < 2) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Name must be at least 2 characters."
+                });
+            }
+            if (name.trim().length > 100) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Name must not exceed 100 characters."
+                });
+            }
+        }
+
+        if (phone !== undefined && phone !== null && phone !== "") {
+            if (typeof phone !== "string" || phone.trim().length < 10) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Phone number must be at least 10 digits."
+                });
+            }
+            if (phone.trim().length > 20) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Phone number must not exceed 20 characters."
+                });
+            }
+        }
+
+        if (address !== undefined && address !== null && address !== "") {
+            if (typeof address !== "string" || address.trim().length > 500) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Address must not exceed 500 characters."
+                });
+            }
+        }
+
+        if (city !== undefined && city !== null && city !== "") {
+            if (typeof city !== "string" || city.trim().length > 100) {
+                return res.status(400).json({
+                    success: false,
+                    message: "City must not exceed 100 characters."
+                });
+            }
+        }
+
+        if (state !== undefined && state !== null && state !== "") {
+            if (typeof state !== "string" || state.trim().length > 100) {
+                return res.status(400).json({
+                    success: false,
+                    message: "State must not exceed 100 characters."
+                });
+            }
+        }
+
+        if (postalCode !== undefined && postalCode !== null && postalCode !== "") {
+            if (typeof postalCode !== "string" || postalCode.trim().length > 20) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Postal code must not exceed 20 characters."
+                });
+            }
+        }
+
+        if (country !== undefined && country !== null && country !== "") {
+            if (typeof country !== "string" || country.trim().length > 100) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Country must not exceed 100 characters."
+                });
+            }
+        }
+
+        // Build update object with only provided fields
+        const updateData = {};
+        if (name !== undefined) updateData.name = name.trim();
+        if (phone !== undefined) updateData.phone = phone?.trim() || null;
+        if (address !== undefined) updateData.address = address?.trim() || null;
+        if (city !== undefined) updateData.city = city?.trim() || null;
+        if (state !== undefined) updateData.state = state?.trim() || null;
+        if (postalCode !== undefined) updateData.postalCode = postalCode?.trim() || null;
+        if (country !== undefined) updateData.country = country?.trim() || null;
+
+        const updatedUser = await prisma.user.update({
+            where: { id: userId },
+            data: updateData,
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                role: true,
+                phone: true,
+                address: true,
+                city: true,
+                state: true,
+                postalCode: true,
+                country: true,
+                profileImageUrl: true,
+                createdAt: true,
+                updatedAt: true
+            }
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Profile updated successfully.",
+            data: updatedUser
+        });
+    } catch (error) {
+        console.error("Update profile failed:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to update profile."
+        });
+    }
+});
+
+// POST /api/user/change-password - Change current user's password
+app.post("/api/user/change-password", async (req, res) => {
+    try {
+        const sessionToken = req.cookies?.gg_admin_session || req.cookies?.gg_session;
+
+        if (!sessionToken) {
+            return res.status(401).json({
+                success: false,
+                message: "Please log in to change your password."
+            });
+        }
+
+        const tokenHash = createHash("sha256")
+            .update(sessionToken)
+            .digest("hex");
+
+        const session = await prisma.session.findUnique({
+            where: { tokenHash },
+            include: { user: true }
+        });
+
+        if (!session || session.expiresAt <= new Date() || !session.user.isActive) {
+            return res.status(401).json({
+                success: false,
+                message: "Your session is invalid or expired. Please log in again."
+            });
+        }
+
+        const { currentPassword, newPassword, confirmPassword } = req.body;
+        const userId = session.user.id;
+
+        // Validation
+        if (!currentPassword || !newPassword || !confirmPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "All password fields are required."
+            });
+        }
+
+        if (newPassword !== confirmPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "New passwords do not match."
+            });
+        }
+
+        if (newPassword.length < 8) {
+            return res.status(400).json({
+                success: false,
+                message: "New password must be at least 8 characters."
+            });
+        }
+
+        // Check password strength
+        const hasUpper = /[A-Z]/.test(newPassword);
+        const hasLower = /[a-z]/.test(newPassword);
+        const hasNumber = /[0-9]/.test(newPassword);
+        const hasSpecial = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(newPassword);
+
+        if (!(hasUpper && hasLower && hasNumber && hasSpecial)) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must contain uppercase, lowercase, number, and special character."
+            });
+        }
+
+        // Verify current password
+        const passwordMatches = await bcrypt.compare(currentPassword, session.user.passwordHash);
+        if (!passwordMatches) {
+            return res.status(400).json({
+                success: false,
+                message: "Current password is incorrect."
+            });
+        }
+
+        // Hash new password
+        const newPasswordHash = await bcrypt.hash(newPassword, 12);
+
+        // Update password
+        await prisma.user.update({
+            where: { id: userId },
+            data: { passwordHash: newPasswordHash }
+        });
+
+        // Invalidate all other sessions for this user (force re-login on other devices)
+        await prisma.session.deleteMany({
+            where: { userId }
+        });
+
+        // Clear cookies
+        res.clearCookie("gg_admin_session", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            path: "/"
+        });
+        res.clearCookie("gg_session", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            path: "/"
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Password changed successfully. Please log in again.",
+            requireRelogin: true
+        });
+    } catch (error) {
+        console.error("Change password failed:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to change password."
+        });
+    }
+});
+
+// POST /api/user/revoke-sessions - Revoke all other sessions (keep current)
+app.post("/api/user/revoke-sessions", async (req, res) => {
+    try {
+        const sessionToken = req.cookies?.gg_admin_session || req.cookies?.gg_session;
+
+        if (!sessionToken) {
+            return res.status(401).json({
+                success: false,
+                message: "Please log in to manage sessions."
+            });
+        }
+
+        const tokenHash = createHash("sha256")
+            .update(sessionToken)
+            .digest("hex");
+
+        const session = await prisma.session.findUnique({
+            where: { tokenHash },
+            include: { user: true }
+        });
+
+        if (!session || session.expiresAt <= new Date() || !session.user.isActive) {
+            return res.status(401).json({
+                success: false,
+                message: "Your session is invalid or expired. Please log in again."
+            });
+        }
+
+        const userId = session.user.id;
+
+        // Delete all sessions except current one
+        await prisma.session.deleteMany({
+            where: {
+                userId,
+                tokenHash: { not: tokenHash }
+            }
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "All other sessions have been revoked."
+        });
+    } catch (error) {
+        console.error("Revoke sessions failed:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to revoke sessions."
+        });
+    }
+});
+
+// DELETE /api/user/account - Request account deletion (soft delete by deactivating)
+app.delete("/api/user/account", async (req, res) => {
+    try {
+        const sessionToken = req.cookies?.gg_admin_session || req.cookies?.gg_session;
+
+        if (!sessionToken) {
+            return res.status(401).json({
+                success: false,
+                message: "Please log in to delete your account."
+            });
+        }
+
+        const tokenHash = createHash("sha256")
+            .update(sessionToken)
+            .digest("hex");
+
+        const session = await prisma.session.findUnique({
+            where: { tokenHash },
+            include: { user: true }
+        });
+
+        if (!session || session.expiresAt <= new Date() || !session.user.isActive) {
+            return res.status(401).json({
+                success: false,
+                message: "Your session is invalid or expired. Please log in again."
+            });
+        }
+
+        const { password, confirmation } = req.body;
+        const userId = session.user.id;
+
+        // Require confirmation
+        if (confirmation !== "DELETE") {
+            return res.status(400).json({
+                success: false,
+                message: "Please type 'DELETE' to confirm account deletion."
+            });
+        }
+
+        // Verify password
+        if (!password) {
+            return res.status(400).json({
+                success: false,
+                message: "Password is required to delete account."
+            });
+        }
+
+        const passwordMatches = await bcrypt.compare(password, session.user.passwordHash);
+        if (!passwordMatches) {
+            return res.status(400).json({
+                success: false,
+                message: "Password is incorrect."
+            });
+        }
+
+        // Soft delete - deactivate user and revoke all sessions
+        await prisma.$transaction([
+            prisma.user.update({
+                where: { id: userId },
+                data: { isActive: false }
+            }),
+            prisma.session.deleteMany({ where: { userId } })
+        ]);
+
+        // Clear cookies
+        res.clearCookie("gg_admin_session", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            path: "/"
+        });
+        res.clearCookie("gg_session", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            path: "/"
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Your account has been deactivated. You can contact support to restore it within 30 days."
+        });
+    } catch (error) {
+        console.error("Delete account failed:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to delete account."
+        });
+    }
+});
+
+
+// ============================================
 // ADMIN - UPDATE ORDER STATUS
 // ============================================
 

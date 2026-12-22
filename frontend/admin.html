@@ -55,9 +55,20 @@
                     <h1>Admin Dashboard</h1>
                 </div>
 
-                <div class="admin-user">
-                    <span class="admin-user-icon">A</span>
-                    <span>Administrator</span>
+                <div class="admin-user-menu">
+                    <button type="button" class="admin-user-toggle" aria-expanded="false" aria-haspopup="true" aria-label="Admin menu">
+                        <span class="admin-user-icon">A</span>
+                        <span class="admin-user-name">Administrator</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M6 9l6 6 6-6"/>
+                        </svg>
+                    </button>
+                    <div class="admin-user-dropdown" role="menu" hidden>
+                        <a href="settings.html" class="dropdown-item" role="menuitem">My Profile</a>
+                        <a href="settings.html" class="dropdown-item" role="menuitem">Account Settings</a>
+                        <hr class="dropdown-divider">
+                        <button type="button" id="admin-logout-btn" class="dropdown-item dropdown-item-danger" role="menuitem">Logout</button>
+                    </div>
                 </div>
             </header>
 
